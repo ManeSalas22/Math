@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lim version="5.6.4">
+    <config>
+        <recursos>RECURSOS</recursos>
+        <idioma>0</idioma>
+        <licencia></licencia>
+        <corfondo>ffffff</corfondo>
+        <cormensaxes>000000</cormensaxes>
+        <cortexto>000000</cortexto>
+        <titulo>OPERACIONES BÁSICAS</titulo>
+        <subtitulo>ADICIÓN Y SUSTRACCIÓN</subtitulo>
+        <autor>MANUEL SALAS</autor>
+        <logo>Imagen1.png</logo>
+        <informe>0</informe>
+        <botonson>0</botonson>
+        <maximizar>0</maximizar>
+        <desordenar>0</desordenar>
+        <correcto son="" modo="1" >Excelente</correcto>
+        <incorrecto son="" modo="1" >Verifica</incorrecto>
+    </config>
+    <libro>
+        <paxina id="1" >
+              <tipo>2</tipo>
+              <texto posx="0" posy="-9" ancho="613" largo="357"><![CDATA[
+<p align="center">
+<font color="#FF0000" face="Times" size="54"><b>OPERACIONES MATEMÁTICAS</b><br>
+<b>GRADO 5°</b><br>
+<b>MANUEL SALAS</b><br>
+</font></p>
+]]></texto>
+              <ctexto>000000</ctexto>
+              <chtml>1</chtml>
+        </paxina>
+        <paxina id="2" >
+              <tipo>2</tipo>
+              <texto posx="3" posy="4" ancho="507" largo="276"><![CDATA[<p> VIDEO SOBRE OPERACIONES MATEMÁTICAS <p>
+<br><font size="12"><iframe width="560" height="315" src="https://www.youtube.com/embed/4pB_ki1EmNc?si=6vJJJI9C4ktOx9X7" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></font>]]></texto>
+              <ctexto>000000</ctexto>
+              <chtml>1</chtml>
+        </paxina>
+        <paxina id="3" >
+              <tipo>26</tipo>
+              <pe>REALIZA LAS SIGUIENTE OPERACIÓN</pe>
+              <modo>0</modo>
+              <forma>+</forma>
+              <numero>2145</numero>
+              <numero>1446</numero>
+              <numero>8592</numero>
+              <numero>04385</numero>
+        </paxina>
+        <paxina id="4" >
+              <tipo>4</tipo>
+              <modo>2</modo>
+              <enunciado>0</enunciado>
+              <colorea>0</colorea>
+              <cadro>0</cadro>
+        </paxina>
+    </libro>
+</lim>
