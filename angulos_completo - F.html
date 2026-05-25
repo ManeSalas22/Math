@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App de Ángulos — Completa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f4f4f2;color:#1a1a18;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e3;padding:0 1.25rem;display:flex;align-items:center;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.app-title{font-size:15px;font-weight:600;padding:12px 0;margin-right:1.25rem;white-space:nowrap}
+.nav-tabs{display:flex;flex-wrap:wrap}
+.nav-tab{padding:13px 15px;font-size:13px;font-weight:500;color:#666;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;font-family:inherit}
+.nav-tab:hover{color:#1a1a18}
+.nav-tab.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.page{display:none;padding:1.25rem}
+.page.active{display:block}
+.layout{display:grid;grid-template-columns:1fr 310px;gap:1.25rem;align-items:start}
+.layout-conv{display:grid;grid-template-columns:1fr 300px;gap:1.25rem;align-items:start}
+@media(max-width:700px){.layout,.layout-conv{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr!important}}
+.card{background:#fff;border:1px solid #e5e5e3;border-radius:12px;padding:1rem 1.25rem}
+.canvas-wrap{background:#fff;border-radius:12px;border:1px solid #e5e5e3;padding:1rem}
+canvas{display:block;width:100%;height:auto}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.06em;color:#888;text-transform:uppercase;margin-bottom:5px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.06em;color:#888;text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid #e5e5e3;margin-bottom:5px}
+.panel{display:flex;flex-direction:column;gap:10px}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.type-btn,.kind-btn{padding:9px 6px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#222;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center;line-height:1.4;font-family:inherit}
+.type-btn:hover,.kind-btn:hover{background:#f0f0ee}
+.type-btn.active,.kind-btn.active{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+.angles-display{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.angle-pill{border-radius:8px;padding:8px 10px;font-size:12px;border:1px solid #e5e5e3;background:#f5f5f3}
+.angle-pill .pill-label{font-size:11px;color:#888;margin-bottom:2px}
+.angle-pill .pill-val{font-size:16px;font-weight:600;color:#222}
+.angle-pill.highlight{background:#dbeafe;border-color:#93c5fd}
+.angle-pill.highlight .pill-label{color:#1d4ed8;opacity:.8}
+.angle-pill.highlight .pill-val{color:#1d4ed8}
+.info-card{background:#fff;border:1px solid #e5e5e3;border-radius:12px;padding:.875rem}
+.info-text{font-size:13px;color:#222;line-height:1.6}
+.info-text strong{font-weight:600;color:#1d4ed8}
+.hint-box{font-size:12px;color:#888;line-height:1.5;background:#f5f5f3;border-radius:8px;padding:8px 10px}
+.kind-badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:12px;font-weight:600;margin-bottom:8px}
+.quiz-layout{display:grid;grid-template-columns:260px 1fr;gap:1.25rem;align-items:start}
+@media(max-width:700px){.quiz-layout{grid-template-columns:1fr}}
+.quiz-question{font-size:15px;font-weight:500;color:#222;margin-bottom:1rem;line-height:1.5}
+.quiz-options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.quiz-opt{padding:10px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#222;font-size:13px;cursor:pointer;text-align:left;transition:all .15s;font-family:inherit}
+.quiz-opt:hover:not(:disabled){background:#f0f0ee;border-color:#bbb}
+.quiz-opt.correct{background:#dcfce7;border-color:#86efac;color:#166534}
+.quiz-opt.wrong{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.quiz-feedback{font-size:13px;padding:10px 14px;border-radius:8px;margin-bottom:.875rem;line-height:1.5}
+.quiz-feedback.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.quiz-feedback.fail{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.progress-bar{height:4px;background:#e5e5e3;border-radius:2px;margin-bottom:1rem;overflow:hidden}
+.progress-fill{height:100%;background:#1d4ed8;border-radius:2px;transition:width .3s}
+.score-pill{flex:1;background:#f5f5f3;border-radius:8px;padding:8px 10px;text-align:center}
+.score-pill .s-label{font-size:11px;color:#888;margin-bottom:2px}
+.score-pill .s-val{font-size:18px;font-weight:600;color:#222}
+.btn-next{padding:9px 20px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#222;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-next:hover{background:#f0f0ee}
+.btn-primary-sm{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.btn-primary-sm:hover{background:#1e40af}
+.big-val{font-size:22px;font-weight:600;color:#1a1a18;line-height:1.2}
+.big-val span{font-size:13px;font-weight:400;color:#888}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3c{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.formula-box{background:#f5f5f3;border-radius:8px;padding:8px 12px;font-size:12px;color:#666;line-height:1.7;margin-top:8px}
+.formula-box strong{color:#1a1a18;font-weight:600}
+.btn-cv{padding:7px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#222;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-cv:hover{background:#f0f0ee}
+.btn-cv.active{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+.ibox{background:#f5f5f3;border-radius:8px;padding:10px 14px;font-size:13px;color:#444;line-height:1.8;margin-top:.5rem}
+.ibox strong{color:#1a1a18}
+/* Trig */
+.trig-layout{display:grid;grid-template-columns:400px 1fr;gap:1rem;align-items:start}
+@media(max-width:760px){.trig-layout{grid-template-columns:1fr}}
+.fn-btns{display:flex;gap:6px;flex-wrap:wrap}
+.fn-btn{padding:5px 14px;border-radius:6px;border:1px solid #ddd;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.fn-btn.sin.on{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+.fn-btn.cos.on{background:#dcfce7;color:#16a34a;border-color:#86efac}
+.fn-btn.tan.on{background:#fef3c7;color:#d97706;border-color:#fcd34d}
+.trig-pills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:.75rem}
+.tpill{border-radius:8px;padding:8px;text-align:center;border:1px solid #e5e5e3}
+.tpill .tpl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.tpill .tpv{font-size:17px;font-weight:700}
+.tpill.sp{background:#dbeafe;border-color:#93c5fd}.tpill.sp .tpl{color:#1d4ed8}.tpill.sp .tpv{color:#1d4ed8}
+.tpill.cp{background:#dcfce7;border-color:#86efac}.tpill.cp .tpl{color:#16a34a}.tpill.cp .tpv{color:#16a34a}
+.tpill.tp{background:#fef3c7;border-color:#fcd34d}.tpill.tp .tpl{color:#d97706}.tpill.tp .tpv{color:#d97706}
+.angle-big{font-size:32px;font-weight:700;color:#1a1a18;line-height:1}
+.angle-big span{font-size:15px;font-weight:400;color:#888}
+.extra-pills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:.75rem}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="app-title">📐 Ángulos</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-page="circ">En la circunferencia</button>
+    <button class="nav-tab" data-page="clas">Clasificación</button>
+    <button class="nav-tab" data-page="conv">Conversión</button>
+    <button class="nav-tab" data-page="trig">Funciones Trig.</button>
+    <button class="nav-tab" data-page="quiz">Quiz</button>
+  </div>
+</div>
+
+<!-- ═══ PÁGINA 1: EN LA CIRCUNFERENCIA ═══ -->
+<div class="page active" id="page-circ">
+  <div class="layout">
+    <div class="canvas-wrap"><canvas id="c1" width="420" height="420"></canvas></div>
+    <div class="panel">
+      <div class="section-label">Tipo de ángulo</div>
+      <div class="type-grid" id="type-btns">
+        <button class="type-btn active" data-type="central">Ángulo<br>central</button>
+        <button class="type-btn" data-type="inscribed">Ángulo<br>inscrito</button>
+        <button class="type-btn" data-type="semiinscribed">Semi-<br>inscrito</button>
+        <button class="type-btn" data-type="interior">Ángulo<br>interior</button>
+        <button class="type-btn" data-type="exterior">Ángulo<br>exterior</button>
+        <button class="type-btn" data-type="tangent">En la<br>tangente</button>
+      </div>
+      <div class="section-label">Medidas</div>
+      <div class="angles-display" id="angles-display"></div>
+      <div class="info-card"><div class="lbl">Teorema</div><div class="info-text" id="theorem-text"></div></div>
+      <div class="hint-box">Arrastra los puntos de colores sobre la circunferencia</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PÁGINA 2: CLASIFICACIÓN ═══ -->
+<div class="page" id="page-clas">
+  <div class="layout">
+    <div class="canvas-wrap"><canvas id="c2" width="420" height="420"></canvas></div>
+    <div class="panel">
+      <div class="section-label">Tipo</div>
+      <div id="kind-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <button class="kind-btn active" data-kind="agudo">Agudo</button>
+        <button class="kind-btn" data-kind="recto">Recto</button>
+        <button class="kind-btn" data-kind="obtuso">Obtuso</button>
+        <button class="kind-btn" data-kind="llano">Llano</button>
+        <button class="kind-btn" data-kind="reflexo">Reflexo</button>
+        <button class="kind-btn" data-kind="completo">Completo</button>
+        <button class="kind-btn" data-kind="complementarios">Complementarios</button>
+        <button class="kind-btn" data-kind="suplementarios">Suplementarios</button>
+      </div>
+      <div class="info-card"><div id="kind-badge-wrap"></div><div class="lbl">Definición</div><div class="info-text" id="kind-text"></div></div>
+      <div class="section-label" style="margin-top:4px">Medida</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="range" id="angle-slider" min="1" max="359" value="55" step="1" style="flex:1;accent-color:#1d4ed8">
+        <span id="angle-val" style="font-size:15px;font-weight:600;min-width:42px;color:#222">55°</span>
+      </div>
+      <div class="hint-box">Mueve el slider para ver la clasificación en tiempo real</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PÁGINA 3: QUIZ ═══ -->
+<div class="page" id="page-quiz">
+  <div class="quiz-layout">
+    <div>
+      <div class="canvas-wrap" style="margin-bottom:1rem"><canvas id="cq" width="240" height="240"></canvas></div>
+      <div style="display:flex;gap:12px;margin-bottom:1rem">
+        <div class="score-pill"><div class="s-label">Correctas</div><div class="s-val" id="sq-ok">0</div></div>
+        <div class="score-pill"><div class="s-label">Incorrectas</div><div class="s-val" id="sq-fail">0</div></div>
+        <div class="score-pill"><div class="s-label">Total</div><div class="s-val" id="sq-total">0</div></div>
+      </div>
+    </div>
+    <div style="max-width:520px">
+      <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+      <div class="quiz-question" id="quiz-q"></div>
+      <div class="quiz-options" id="quiz-opts"></div>
+      <div class="quiz-feedback" id="quiz-fb" style="display:none"></div>
+      <button class="btn-next" id="quiz-next" style="display:none">Siguiente pregunta</button>
+      <div id="quiz-final" style="display:none">
+        <div class="info-card" style="margin-bottom:.875rem"><div class="lbl">Resultado final</div><div class="info-text" id="quiz-final-text"></div></div>
+        <button class="btn-next btn-primary-sm" id="quiz-restart">Reiniciar quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PÁGINA 4: CONVERSIÓN ═══ -->
+<div class="page" id="page-conv">
+  <div style="display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap">
+    <button class="btn-cv active" data-ctab="slider">Conversor interactivo</button>
+    <button class="btn-cv" data-ctab="manual">Entrada manual</button>
+    <button class="btn-cv" data-ctab="rueda">Rueda de referencia</button>
+  </div>
+  <div id="cpane-slider">
+    <div class="layout-conv">
+      <div>
+        <div class="card" style="margin-bottom:10px">
+          <div class="lbl">Ángulo decimal</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <input type="range" id="sl-deg" min="0" max="360" value="75" step="0.5" style="flex:1;accent-color:#1d4ed8">
+            <span id="sl-deg-val" style="font-size:14px;font-weight:600;min-width:44px;text-align:right">75°</span>
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="card"><div class="lbl">G° M' S"</div><div class="big-val" id="res-gms" style="margin-top:6px;font-size:18px">75° 0' 0"</div><div class="formula-box"><strong>Min:</strong> (dec-g)×60<br><strong>Seg:</strong> (min_dec-m)×60</div></div>
+          <div class="card"><div class="lbl">Radianes</div><div class="big-val" id="res-rad-s" style="margin-top:6px;font-size:18px">—</div><div class="formula-box"><strong>rad</strong> = grados × π/180</div></div>
+        </div>
+        <div class="grid4" style="margin-bottom:10px">
+          <div class="card"><div class="lbl">Grados</div><div class="big-val" id="res-g" style="font-size:18px">75</div></div>
+          <div class="card"><div class="lbl">Minutos</div><div class="big-val" id="res-m" style="font-size:18px">0 <span>'</span></div></div>
+          <div class="card"><div class="lbl">Segundos</div><div class="big-val" id="res-s" style="font-size:18px">0 <span>"</span></div></div>
+          <div class="card"><div class="lbl">Fracción π</div><div class="big-val" id="res-pi" style="font-size:14px">—</div></div>
+        </div>
+        <div class="card"><div class="lbl">Paso a paso</div><div id="step-by-step" style="font-size:13px;color:#1a1a18;line-height:2;margin-top:6px"></div></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:10px"><div class="lbl" style="margin-bottom:8px">Visualización</div><canvas id="cv-conv" width="260" height="260"></canvas><div style="font-size:11px;color:#aaa;text-align:center;margin-top:6px">Mueve el slider</div></div>
+        <div class="card"><div class="lbl" style="margin-bottom:6px">Clasificación</div><div id="clasificacion" style="font-size:13px"></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="cpane-manual" style="display:none">
+    <div class="layout-conv">
+      <div>
+        <div class="card" style="margin-bottom:10px">
+          <div class="lbl" style="margin-bottom:10px">G° M' S" → Decimal y Radianes</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:.75rem;flex-wrap:wrap">
+            <input type="number" id="in-g" value="45" min="0" max="360" style="width:70px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit"> <span style="font-size:13px;color:#666">grados</span>
+            <input type="number" id="in-m" value="30" min="0" max="59" style="width:70px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit"> <span style="font-size:13px;color:#666">minutos</span>
+            <input type="number" id="in-s2" value="0" min="0" max="59" style="width:70px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit"> <span style="font-size:13px;color:#666">segundos</span>
+            <button class="btn-next btn-primary-sm" onclick="convertGMS()">Convertir</button>
+          </div>
+          <div id="res-manual" class="grid3c"></div>
+          <div id="step-manual" class="formula-box" style="margin-top:.75rem"></div>
+        </div>
+        <div class="card">
+          <div class="lbl" style="margin-bottom:10px">Radianes → G° M' S"</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:.75rem;flex-wrap:wrap">
+            <input type="number" id="in-rad" value="1.5708" step="0.0001" style="width:120px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit"> <span style="font-size:13px;color:#666">rad</span>
+            <button class="btn-next btn-primary-sm" onclick="convertRad()">Convertir</button>
+          </div>
+          <div id="res-rad-manual" class="grid3c"></div>
+          <div id="step-rad-manual" class="formula-box" style="margin-top:.75rem"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">Tabla de referencia rápida</div>
+        <div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>
+          <th style="text-align:left;padding:5px 4px;color:#888;font-weight:600;border-bottom:1px solid #e5e5e3">°</th>
+          <th style="text-align:left;padding:5px 4px;color:#888;font-weight:600;border-bottom:1px solid #e5e5e3">G M S</th>
+          <th style="text-align:left;padding:5px 4px;color:#888;font-weight:600;border-bottom:1px solid #e5e5e3">Rad</th>
+          <th style="text-align:left;padding:5px 4px;color:#888;font-weight:600;border-bottom:1px solid #e5e5e3">π</th>
+        </tr></thead><tbody id="ref-table"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="cpane-rueda" style="display:none">
+    <div class="layout-conv">
+      <div class="card"><div class="lbl" style="margin-bottom:8px">Rueda trigonométrica</div><canvas id="cv-rueda" width="380" height="380"></canvas><div style="font-size:11px;color:#aaa;text-align:center;margin-top:6px">Ángulos notables</div></div>
+      <div>
+        <div class="card" style="margin-bottom:10px"><div class="lbl" style="margin-bottom:8px">Ángulos notables</div><div id="notable-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:7px"></div></div>
+        <div class="card"><div class="lbl">Información</div><div id="notable-detail" style="font-size:13px;color:#1a1a18;line-height:1.8;margin-top:6px"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PÁGINA 5: FUNCIONES TRIGONOMÉTRICAS ═══ -->
+<div class="page" id="page-trig">
+
+  <!-- Sub-tabs -->
+  <div style="display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap">
+    <button class="btn-cv active" id="ttab-interactivo" onclick="showTrigTab('interactivo')">Explorador interactivo</button>
+    <button class="btn-cv" id="ttab-definiciones" onclick="showTrigTab('definiciones')">Definiciones</button>
+    <button class="btn-cv" id="ttab-cuadrantes" onclick="showTrigTab('cuadrantes')">Signos por cuadrante</button>
+    <button class="btn-cv" id="ttab-notables" onclick="showTrigTab('notables')">Ángulos notables</button>
+    <button class="btn-cv" id="ttab-identidades" onclick="showTrigTab('identidades')">Identidades</button>
+    <button class="btn-cv" id="ttab-inversas" onclick="showTrigTab('inversas')">Funciones inversas</button>
+  </div>
+
+  <!-- ── SUB-TAB: INTERACTIVO ── -->
+  <div id="tpane-interactivo">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem">
+      <div style="flex:1;min-width:220px">
+        <div class="lbl">Ángulo</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+          <input type="range" id="trig-sl" min="0" max="360" value="45" step="1" style="flex:1;accent-color:#1d4ed8">
+          <div class="angle-big" id="trig-deg-big">45<span>°</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:6px">Mostrar</div>
+        <div class="fn-btns">
+          <button class="fn-btn sin on" id="btn-sin" onclick="toggleFn('sin')">sin</button>
+          <button class="fn-btn cos on" id="btn-cos" onclick="toggleFn('cos')">cos</button>
+          <button class="fn-btn tan on" id="btn-tan" onclick="toggleFn('tan')">tan</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:18px">
+        <button class="btn-cv" id="trig-anim-btn" onclick="toggleTrigAnim()">▶ Animar</button>
+        <button class="btn-cv" id="trig-trace-btn" onclick="toggleTrace()">✏ Trazar</button>
+      </div>
+    </div>
+    <div class="trig-layout">
+      <div>
+        <div class="canvas-wrap"><div class="lbl" style="margin-bottom:8px">Circunferencia unitaria</div><canvas id="cv-unit" width="370" height="370"></canvas></div>
+        <div class="trig-pills" id="trig-pills"></div>
+      </div>
+      <div>
+        <div class="canvas-wrap" style="margin-bottom:.875rem"><div class="lbl" style="margin-bottom:8px">Gráfica en [0°, 360°]</div><canvas id="cv-graph" width="520" height="230"></canvas></div>
+        <div class="ibox" id="trig-identity"></div>
+        <div class="extra-pills" id="trig-extra"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: DEFINICIONES ── -->
+  <div id="tpane-definiciones" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">📐 Definición en triángulo rectángulo</div>
+        <div style="font-size:13px;color:#444;line-height:2">
+          Para un ángulo <strong>θ</strong> en un triángulo rectángulo con lados <em>opuesto (op)</em>, <em>adyacente (ad)</em> e <em>hipotenusa (hip)</em>:
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+          <div style="background:#dbeafe;border-radius:8px;padding:10px;text-align:center;border:1px solid #93c5fd">
+            <div style="font-size:11px;font-weight:700;color:#1d4ed8;letter-spacing:.05em;margin-bottom:4px">SENO</div>
+            <div style="font-size:15px;font-weight:700;color:#1d4ed8">sin θ = op/hip</div>
+          </div>
+          <div style="background:#dcfce7;border-radius:8px;padding:10px;text-align:center;border:1px solid #86efac">
+            <div style="font-size:11px;font-weight:700;color:#16a34a;letter-spacing:.05em;margin-bottom:4px">COSENO</div>
+            <div style="font-size:15px;font-weight:700;color:#16a34a">cos θ = ad/hip</div>
+          </div>
+          <div style="background:#fef3c7;border-radius:8px;padding:10px;text-align:center;border:1px solid #fcd34d">
+            <div style="font-size:11px;font-weight:700;color:#d97706;letter-spacing:.05em;margin-bottom:4px">TANGENTE</div>
+            <div style="font-size:15px;font-weight:700;color:#d97706">tan θ = op/ad</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:10px;line-height:1.7;background:#f5f5f3;border-radius:8px;padding:8px 12px">
+          💡 <strong>Mnemotecnia:</strong> <span style="color:#1d4ed8">SOH</span>·<span style="color:#16a34a">CAH</span>·<span style="color:#d97706">TOA</span><br>
+          <strong style="color:#1d4ed8">S</strong>en = <strong style="color:#1d4ed8">O</strong>puesto / <strong style="color:#1d4ed8">H</strong>ipotenusa &nbsp;·&nbsp;
+          <strong style="color:#16a34a">C</strong>os = <strong style="color:#16a34a">A</strong>dyacente / <strong style="color:#16a34a">H</strong>ipotenusa &nbsp;·&nbsp;
+          <strong style="color:#d97706">T</strong>an = <strong style="color:#d97706">O</strong>puesto / <strong style="color:#d97706">A</strong>dyacente
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">⭕ Definición en la circunferencia unitaria</div>
+        <div style="font-size:13px;color:#444;line-height:2">
+          Para un ángulo <strong>θ</strong> en posición estándar, el punto P = (x, y) sobre la circunferencia de radio 1 satisface:
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <div style="background:#dbeafe;border-radius:8px;padding:10px;text-align:center;border:1px solid #93c5fd">
+            <div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:4px">SENO</div>
+            <div style="font-size:15px;font-weight:700;color:#1d4ed8">sin θ = y</div>
+            <div style="font-size:11px;color:#888;margin-top:2px">proyección vertical</div>
+          </div>
+          <div style="background:#dcfce7;border-radius:8px;padding:10px;text-align:center;border:1px solid #86efac">
+            <div style="font-size:11px;font-weight:700;color:#16a34a;margin-bottom:4px">COSENO</div>
+            <div style="font-size:15px;font-weight:700;color:#16a34a">cos θ = x</div>
+            <div style="font-size:11px;color:#888;margin-top:2px">proyección horizontal</div>
+          </div>
+          <div style="background:#fef3c7;border-radius:8px;padding:10px;text-align:center;border:1px solid #fcd34d">
+            <div style="font-size:11px;font-weight:700;color:#d97706;margin-bottom:4px">TANGENTE</div>
+            <div style="font-size:15px;font-weight:700;color:#d97706">tan θ = y/x</div>
+            <div style="font-size:11px;color:#888;margin-top:2px">pendiente del radio</div>
+          </div>
+          <div style="background:#f3e8ff;border-radius:8px;padding:10px;text-align:center;border:1px solid #d8b4fe">
+            <div style="font-size:11px;font-weight:700;color:#7c3aed;margin-bottom:4px">DOMINIO tan</div>
+            <div style="font-size:13px;font-weight:600;color:#7c3aed">θ ≠ 90°, 270°</div>
+            <div style="font-size:11px;color:#888;margin-top:2px">cos θ ≠ 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">📊 Funciones recíprocas</div>
+        <div style="font-size:13px;color:#444;line-height:2.2">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #f0f0ee;padding-bottom:4px;margin-bottom:4px"><span style="color:#7c3aed;font-weight:600">csc θ</span><span>= 1 / sin θ = hip/op</span></div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid #f0f0ee;padding-bottom:4px;margin-bottom:4px"><span style="color:#0891b2;font-weight:600">sec θ</span><span>= 1 / cos θ = hip/ad</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#be185d;font-weight:600">cot θ</span><span>= 1 / tan θ = ad/op</span></div>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:10px;line-height:1.6;background:#f5f5f3;border-radius:8px;padding:8px">
+          Las funciones <strong>cosecante</strong>, <strong>secante</strong> y <strong>cotangente</strong> son los inversos multiplicativos de seno, coseno y tangente respectivamente.
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">📈 Período y amplitud</div>
+        <div style="font-size:13px;color:#444;line-height:2">
+          <div style="border-bottom:1px solid #f0f0ee;margin-bottom:6px;padding-bottom:6px">
+            <span style="color:#1d4ed8;font-weight:600">sin θ y cos θ</span><br>
+            Período: <strong>360° (2π rad)</strong><br>
+            Amplitud: <strong>1</strong> &nbsp;·&nbsp; Rango: <strong>[−1, 1]</strong>
+          </div>
+          <div>
+            <span style="color:#d97706;font-weight:600">tan θ</span><br>
+            Período: <strong>180° (π rad)</strong><br>
+            Rango: <strong>(−∞, +∞)</strong>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">🔗 Relaciones clave</div>
+        <div style="font-size:13px;color:#444;line-height:2.2">
+          <div style="border-bottom:1px solid #f0f0ee;margin-bottom:4px;padding-bottom:4px"><strong>tan θ</strong> = sin θ / cos θ</div>
+          <div style="border-bottom:1px solid #f0f0ee;margin-bottom:4px;padding-bottom:4px"><strong>cot θ</strong> = cos θ / sin θ</div>
+          <div style="border-bottom:1px solid #f0f0ee;margin-bottom:4px;padding-bottom:4px">sin(−θ) = <strong>−sin θ</strong> (impar)</div>
+          <div style="border-bottom:1px solid #f0f0ee;margin-bottom:4px;padding-bottom:4px">cos(−θ) = <strong>cos θ</strong> (par)</div>
+          <div>tan(−θ) = <strong>−tan θ</strong> (impar)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: CUADRANTES ── -->
+  <div id="tpane-cuadrantes" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:10px">📍 Signos de las funciones trigonométricas</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:linear-gradient(135deg,#dbeafe,#eff6ff);border-radius:10px;padding:14px;border:1px solid #93c5fd">
+            <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px">CUADRANTE I &nbsp;(0°–90°)</div>
+            <div style="font-size:13px;color:#1d4ed8;line-height:1.8"><strong>sin +</strong><br><strong>cos +</strong><br><strong>tan +</strong></div>
+            <div style="font-size:11px;color:#888;margin-top:6px">Todos positivos</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4);border-radius:10px;padding:14px;border:1px solid #86efac">
+            <div style="font-size:12px;font-weight:700;color:#16a34a;margin-bottom:6px">CUADRANTE II &nbsp;(90°–180°)</div>
+            <div style="font-size:13px;color:#222;line-height:1.8"><strong style="color:#16a34a">sin +</strong><br><span style="color:#dc2626">cos −</span><br><span style="color:#dc2626">tan −</span></div>
+            <div style="font-size:11px;color:#888;margin-top:6px">Solo seno positivo</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#fef3c7,#fffbeb);border-radius:10px;padding:14px;border:1px solid #fcd34d">
+            <div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px">CUADRANTE III &nbsp;(180°–270°)</div>
+            <div style="font-size:13px;color:#222;line-height:1.8"><span style="color:#dc2626">sin −</span><br><span style="color:#dc2626">cos −</span><br><strong style="color:#d97706">tan +</strong></div>
+            <div style="font-size:11px;color:#888;margin-top:6px">Solo tangente positiva</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#fee2e2,#fff1f1);border-radius:10px;padding:14px;border:1px solid #fca5a5">
+            <div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:6px">CUADRANTE IV &nbsp;(270°–360°)</div>
+            <div style="font-size:13px;color:#222;line-height:1.8"><span style="color:#dc2626">sin −</span><br><strong style="color:#dc2626">cos +</strong><br><span style="color:#dc2626">tan −</span></div>
+            <div style="font-size:11px;color:#888;margin-top:6px">Solo coseno positivo</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:10px;line-height:1.7;background:#f5f5f3;border-radius:8px;padding:8px 12px">
+          💡 <strong>Regla mnemotécnica:</strong> <em>"Todos los Sabios Calculan Todo"</em><br>
+          (I: <strong>T</strong>odos · II: <strong>S</strong>eno · III: <strong>T</strong>angente · IV: <strong>C</strong>oseno)
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:10px">🔄 Ángulos de referencia</div>
+        <div style="font-size:13px;color:#444;line-height:1.8;margin-bottom:10px">
+          El <strong>ángulo de referencia</strong> es el ángulo agudo formado entre el terminal del ángulo y el eje x. Siempre está entre 0° y 90°.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px;font-size:13px">
+            <span style="font-weight:600;color:#1d4ed8">Cuadrante I:</span> &nbsp;α<sub>ref</sub> = θ
+          </div>
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px;font-size:13px">
+            <span style="font-weight:600;color:#16a34a">Cuadrante II:</span> &nbsp;α<sub>ref</sub> = 180° − θ
+          </div>
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px;font-size:13px">
+            <span style="font-weight:600;color:#d97706">Cuadrante III:</span> &nbsp;α<sub>ref</sub> = θ − 180°
+          </div>
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px;font-size:13px">
+            <span style="font-weight:600;color:#dc2626">Cuadrante IV:</span> &nbsp;α<sub>ref</sub> = 360° − θ
+          </div>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:10px;line-height:1.7;background:#f5f5f3;border-radius:8px;padding:8px 12px">
+          El valor absoluto de cualquier función trigonométrica en un ángulo es igual al valor de esa función en el ángulo de referencia. El <strong>signo</strong> depende del cuadrante.
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:10px">📋 Tabla resumen de signos</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;font-size:13px;border-collapse:collapse;text-align:center">
+          <thead>
+            <tr style="background:#f5f5f3">
+              <th style="padding:10px 8px;color:#888;font-weight:600;border-bottom:2px solid #e5e5e3;text-align:left">Función</th>
+              <th style="padding:10px 8px;color:#1d4ed8;font-weight:600;border-bottom:2px solid #e5e5e3">I (0°–90°)</th>
+              <th style="padding:10px 8px;color:#16a34a;font-weight:600;border-bottom:2px solid #e5e5e3">II (90°–180°)</th>
+              <th style="padding:10px 8px;color:#d97706;font-weight:600;border-bottom:2px solid #e5e5e3">III (180°–270°)</th>
+              <th style="padding:10px 8px;color:#dc2626;font-weight:600;border-bottom:2px solid #e5e5e3">IV (270°–360°)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #f0f0ee">
+              <td style="padding:9px 8px;font-weight:600;color:#1d4ed8;text-align:left">sin θ</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0ee">
+              <td style="padding:9px 8px;font-weight:600;color:#16a34a;text-align:left">cos θ</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0ee">
+              <td style="padding:9px 8px;font-weight:600;color:#d97706;text-align:left">tan θ</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0ee">
+              <td style="padding:9px 8px;font-weight:600;color:#7c3aed;text-align:left">csc θ</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0ee">
+              <td style="padding:9px 8px;font-weight:600;color:#0891b2;text-align:left">sec θ</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 8px;font-weight:600;color:#be185d;text-align:left">cot θ</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+              <td style="padding:9px 8px;color:#16a34a;font-weight:700">+</td>
+              <td style="padding:9px 8px;color:#dc2626;font-weight:700">−</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: ÁNGULOS NOTABLES ── -->
+  <div id="tpane-notables" style="display:none">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="lbl" style="margin-bottom:10px">⭐ Tabla de ángulos notables</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;font-size:13px;border-collapse:collapse;text-align:center">
+          <thead>
+            <tr style="background:#f5f5f3">
+              <th style="padding:10px 8px;color:#888;font-weight:600;border-bottom:2px solid #e5e5e3">θ (grados)</th>
+              <th style="padding:10px 8px;color:#888;font-weight:600;border-bottom:2px solid #e5e5e3">θ (radianes)</th>
+              <th style="padding:10px 8px;color:#1d4ed8;font-weight:600;border-bottom:2px solid #e5e5e3">sin θ</th>
+              <th style="padding:10px 8px;color:#16a34a;font-weight:600;border-bottom:2px solid #e5e5e3">cos θ</th>
+              <th style="padding:10px 8px;color:#d97706;font-weight:600;border-bottom:2px solid #e5e5e3">tan θ</th>
+              <th style="padding:10px 8px;color:#7c3aed;font-weight:600;border-bottom:2px solid #e5e5e3">csc θ</th>
+              <th style="padding:10px 8px;color:#0891b2;font-weight:600;border-bottom:2px solid #e5e5e3">sec θ</th>
+              <th style="padding:10px 8px;color:#be185d;font-weight:600;border-bottom:2px solid #e5e5e3">cot θ</th>
+            </tr>
+          </thead>
+          <tbody id="notable-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">💡 Truco para memorizar 0°–90°</div>
+        <div style="font-size:13px;color:#444;line-height:2">
+          Para el <strong style="color:#1d4ed8">seno</strong> de 0°, 30°, 45°, 60°, 90°, escribe √0, √1, √2, √3, √4 — luego divide todo entre 2:
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:4px;margin-top:10px;text-align:center">
+          <div style="background:#dbeafe;border-radius:6px;padding:8px;font-size:12px"><div style="color:#888;font-size:10px">sin 0°</div><div style="font-weight:700;color:#1d4ed8">√0/2 = 0</div></div>
+          <div style="background:#dbeafe;border-radius:6px;padding:8px;font-size:12px"><div style="color:#888;font-size:10px">sin 30°</div><div style="font-weight:700;color:#1d4ed8">√1/2 = ½</div></div>
+          <div style="background:#dbeafe;border-radius:6px;padding:8px;font-size:12px"><div style="color:#888;font-size:10px">sin 45°</div><div style="font-weight:700;color:#1d4ed8">√2/2</div></div>
+          <div style="background:#dbeafe;border-radius:6px;padding:8px;font-size:12px"><div style="color:#888;font-size:10px">sin 60°</div><div style="font-weight:700;color:#1d4ed8">√3/2</div></div>
+          <div style="background:#dbeafe;border-radius:6px;padding:8px;font-size:12px"><div style="color:#888;font-size:10px">sin 90°</div><div style="font-weight:700;color:#1d4ed8">√4/2 = 1</div></div>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:8px">El <strong style="color:#16a34a">coseno</strong> sigue el mismo patrón pero al revés (de 1 a 0).</div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">🔺 Triángulos notables</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="background:#f5f5f3;border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#1d4ed8;margin-bottom:6px">45°–45°–90°</div>
+            <div style="font-size:12px;color:#444;line-height:1.8">Catetos: 1, 1<br>Hipotenusa: √2<br><br><strong>sin 45° = cos 45° = √2/2</strong><br><strong>tan 45° = 1</strong></div>
+          </div>
+          <div style="background:#f5f5f3;border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:#16a34a;margin-bottom:6px">30°–60°–90°</div>
+            <div style="font-size:12px;color:#444;line-height:1.8">Catetos: 1, √3<br>Hipotenusa: 2<br><br><strong>sin 30° = ½ · cos 30° = √3/2</strong><br><strong>tan 60° = √3</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: IDENTIDADES ── -->
+  <div id="tpane-identidades" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">🔷 Identidades pitagóricas</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="background:#dbeafe;border-radius:8px;padding:12px;border-left:4px solid #1d4ed8">
+            <div style="font-size:15px;font-weight:700;color:#1d4ed8;text-align:center">sin²θ + cos²θ = 1</div>
+            <div style="font-size:12px;color:#888;text-align:center;margin-top:4px">Identidad fundamental</div>
+          </div>
+          <div style="background:#fef3c7;border-radius:8px;padding:12px;border-left:4px solid #d97706">
+            <div style="font-size:15px;font-weight:700;color:#d97706;text-align:center">1 + tan²θ = sec²θ</div>
+            <div style="font-size:12px;color:#888;text-align:center;margin-top:4px">Divide la fundamental por cos²θ</div>
+          </div>
+          <div style="background:#f3e8ff;border-radius:8px;padding:12px;border-left:4px solid #7c3aed">
+            <div style="font-size:15px;font-weight:700;color:#7c3aed;text-align:center">1 + cot²θ = csc²θ</div>
+            <div style="font-size:12px;color:#888;text-align:center;margin-top:4px">Divide la fundamental por sin²θ</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">🔶 Identidades de suma y diferencia</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px">
+            <div style="font-size:13px;font-weight:600;color:#1d4ed8">sin(A ± B)</div>
+            <div style="font-size:13px;color:#444;margin-top:2px">= sin A · cos B ± cos A · sin B</div>
+          </div>
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px">
+            <div style="font-size:13px;font-weight:600;color:#16a34a">cos(A ± B)</div>
+            <div style="font-size:13px;color:#444;margin-top:2px">= cos A · cos B ∓ sin A · sin B</div>
+          </div>
+          <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px">
+            <div style="font-size:13px;font-weight:600;color:#d97706">tan(A ± B)</div>
+            <div style="font-size:13px;color:#444;margin-top:2px">= (tan A ± tan B) / (1 ∓ tan A · tan B)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">🔁 Identidades de doble ángulo</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#444;line-height:1.8">
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px"><strong>sin 2θ</strong> = 2 sin θ cos θ</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px"><strong>cos 2θ</strong> = cos²θ − sin²θ<br>= 2cos²θ − 1<br>= 1 − 2sin²θ</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px"><strong>tan 2θ</strong> = 2 tan θ / (1 − tan²θ)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">🔀 Identidades de medio ángulo</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#444;line-height:1.8">
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px"><strong>sin(θ/2)</strong> = ±√((1 − cos θ)/2)</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px"><strong>cos(θ/2)</strong> = ±√((1 + cos θ)/2)</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px"><strong>tan(θ/2)</strong> = sin θ / (1 + cos θ)<br>= (1 − cos θ) / sin θ</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px">↔ Identidades de cofunction</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#444;line-height:1.8">
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px">sin θ = cos(90° − θ)</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px">cos θ = sin(90° − θ)</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px">tan θ = cot(90° − θ)</div>
+          <div style="background:#f5f5f3;border-radius:6px;padding:8px">sec θ = csc(90° − θ)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: FUNCIONES INVERSAS ── -->
+  <div id="tpane-inversas" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:10px">🔙 ¿Qué son las funciones inversas?</div>
+        <div style="font-size:13px;color:#444;line-height:1.9;margin-bottom:10px">
+          Las <strong>funciones trigonométricas inversas</strong> permiten encontrar el ángulo cuando conocemos el valor de una función. También se escriben con el prefijo <strong>arc</strong> o con exponente <strong>⁻¹</strong>.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="background:#dbeafe;border-radius:8px;padding:12px;border-left:4px solid #1d4ed8">
+            <div style="font-size:14px;font-weight:700;color:#1d4ed8">arcsin (sin⁻¹)</div>
+            <div style="font-size:13px;color:#444;margin-top:4px">Si sin θ = x → θ = arcsin(x)</div>
+            <div style="font-size:12px;color:#888;margin-top:2px">Dominio: [−1, 1] &nbsp;·&nbsp; Rango: [−90°, 90°]</div>
+          </div>
+          <div style="background:#dcfce7;border-radius:8px;padding:12px;border-left:4px solid #16a34a">
+            <div style="font-size:14px;font-weight:700;color:#16a34a">arccos (cos⁻¹)</div>
+            <div style="font-size:13px;color:#444;margin-top:4px">Si cos θ = x → θ = arccos(x)</div>
+            <div style="font-size:12px;color:#888;margin-top:2px">Dominio: [−1, 1] &nbsp;·&nbsp; Rango: [0°, 180°]</div>
+          </div>
+          <div style="background:#fef3c7;border-radius:8px;padding:12px;border-left:4px solid #d97706">
+            <div style="font-size:14px;font-weight:700;color:#d97706">arctan (tan⁻¹)</div>
+            <div style="font-size:13px;color:#444;margin-top:4px">Si tan θ = x → θ = arctan(x)</div>
+            <div style="font-size:12px;color:#888;margin-top:2px">Dominio: (−∞, +∞) &nbsp;·&nbsp; Rango: (−90°, 90°)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:10px">🧮 Calculadora de función inversa</div>
+        <div style="font-size:13px;color:#444;margin-bottom:10px">Ingresa un valor y selecciona la función inversa:</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <select id="inv-fn" style="padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;flex:1">
+            <option value="asin">arcsin</option>
+            <option value="acos">arccos</option>
+            <option value="atan">arctan</option>
+          </select>
+          <input type="number" id="inv-val" value="0.5" step="0.01" min="-1" max="1" style="width:100px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit">
+          <button onclick="calcInverse()" style="padding:7px 14px;border-radius:8px;border:none;background:#1d4ed8;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Calcular</button>
+        </div>
+        <div id="inv-result" style="background:#f5f5f3;border-radius:8px;padding:12px;font-size:13px;color:#444;min-height:60px;line-height:2"></div>
+        <div style="font-size:12px;color:#888;margin-top:10px;line-height:1.7;background:#fef3c7;border-radius:8px;padding:8px 12px;border-left:3px solid #fcd34d">
+          ⚠️ <strong>Importante:</strong> Las funciones trigonométricas no son inyectivas en todo su dominio, por lo que sus inversas solo devuelven el ángulo principal (valor principal).
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:10px">📝 Ejemplos resueltos</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div style="background:#f5f5f3;border-radius:8px;padding:12px">
+          <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px">Ejemplo 1</div>
+          <div style="font-size:13px;color:#444;line-height:1.8">Si sin θ = 0.5, ¿cuánto mide θ?<br><br>θ = arcsin(0.5) = <strong>30°</strong><br>También θ = 150° en [0°, 360°]</div>
+        </div>
+        <div style="background:#f5f5f3;border-radius:8px;padding:12px">
+          <div style="font-size:12px;font-weight:700;color:#16a34a;margin-bottom:6px">Ejemplo 2</div>
+          <div style="font-size:13px;color:#444;line-height:1.8">Si cos θ = √2/2 ≈ 0.707, ¿θ?<br><br>θ = arccos(0.707) ≈ <strong>45°</strong><br>También θ = 315° en [0°, 360°]</div>
+        </div>
+        <div style="background:#f5f5f3;border-radius:8px;padding:12px">
+          <div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px">Ejemplo 3</div>
+          <div style="font-size:13px;color:#444;line-height:1.8">Si tan θ = 1, ¿θ?<br><br>θ = arctan(1) = <strong>45°</strong><br>También θ = 225° en [0°, 360°]</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// UTILIDADES COMPARTIDAS
+// ═══════════════════════════════════════════════
+function toRad(d){return d*Math.PI/180}
+function toDeg(r){return r*180/Math.PI}
+function arcDiff(a,b){return((b-a)%360+360)%360}
+function rnd(n,d=2){return Math.round(n*Math.pow(10,d))/Math.pow(10,d)}
+
+function decToGMS(dec){
+  dec=Math.abs(dec);
+  const g=Math.floor(dec),mDec=(dec-g)*60,m=Math.floor(mDec),s=Math.round((mDec-m)*60*100)/100;
+  return{g,m,s};
+}
+function gmsToDec(g,m,s){return parseFloat(g)+parseFloat(m)/60+parseFloat(s)/3600}
+function fractionPi(deg){
+  const f=[[0,'0'],[30,'π/6'],[45,'π/4'],[60,'π/3'],[90,'π/2'],[120,'2π/3'],[135,'3π/4'],[150,'5π/6'],[180,'π'],[210,'7π/6'],[225,'5π/4'],[240,'4π/3'],[270,'3π/2'],[300,'5π/3'],[315,'7π/4'],[330,'11π/6'],[360,'2π']].find(([d])=>Math.abs(d-deg)<0.5);
+  return f?f[1]:null;
+}
+function classifyDeg(d){
+  if(d===0||d===360)return{label:'Nulo / completo',color:'#D97706'};
+  if(d>0&&d<90)return{label:'Agudo',color:'#16A34A'};
+  if(d===90)return{label:'Recto',color:'#1d4ed8'};
+  if(d>90&&d<180)return{label:'Obtuso',color:'#D97706'};
+  if(d===180)return{label:'Llano',color:'#7C3AED'};
+  return{label:'Reflexo',color:'#DC2626'};
+}
+
+// ═══════════════════════════════════════════════
+// PÁGINA 1 — ÁNGULOS EN LA CIRCUNFERENCIA
+// ═══════════════════════════════════════════════
+const CX=210,CY=210,R=160,CQX=120,CQY=120,RQ=90;
+const TYPES={
+  central:{label:'Ángulo central',theorem:'El <strong>ángulo central</strong> es igual al <strong>arco que abarca</strong>. Si el arco AB = α → ángulo central = α.',points:['A','B'],colors:{A:'#2563EB',B:'#16A34A'},init:[20,140]},
+  inscribed:{label:'Ángulo inscrito',theorem:'El <strong>ángulo inscrito</strong> mide la <strong>mitad del arco</strong> que abarca. Ángulo = arco/2.',points:['A','P','B'],colors:{A:'#2563EB',P:'#DC2626',B:'#16A34A'},init:[20,100,160]},
+  semiinscribed:{label:'Semi-inscrito',theorem:'Vértice en la circunferencia, un lado tangente. Mide la <strong>mitad del arco interceptado</strong>.',points:['A','P','B'],colors:{A:'#2563EB',P:'#DC2626',B:'#16A34A'},init:[40,200,300]},
+  interior:{label:'Ángulo interior',theorem:'Dos cuerdas cruzadas: ángulo = <strong>(arco₁ + arco₂) / 2</strong>.',points:['A','B','C','D'],colors:{A:'#2563EB',B:'#16A34A',C:'#DC2626',D:'#D97706'},init:[30,160,90,260]},
+  exterior:{label:'Ángulo exterior',theorem:'Vértice fuera: ángulo = <strong>(arco mayor − arco menor) / 2</strong>.',points:['A','B','C','D'],colors:{A:'#2563EB',B:'#16A34A',C:'#DC2626',D:'#D97706'},init:[10,80,120,230]},
+  tangent:{label:'En la tangente',theorem:'Ángulo entre tangente y cuerda = <strong>mitad del arco</strong> entre el punto de tangencia y el extremo de la cuerda.',points:['P','A'],colors:{P:'#DC2626',A:'#2563EB'},init:[180,40]},
+};
+let currentType='central',angles={},dragging=null;
+
+function initAngles(t){angles={};TYPES[t].points.forEach((p,i)=>{angles[p]=TYPES[t].init[i];});}
+function lineIntersect(p1,p2,p3,p4){const d1x=p2.x-p1.x,d1y=p2.y-p1.y,d2x=p4.x-p3.x,d2y=p4.y-p3.y;const den=d1x*d2y-d1y*d2x;if(Math.abs(den)<.001)return null;const t=((p3.x-p1.x)*d2y-(p3.y-p1.y)*d2x)/den;return{x:p1.x+t*d1x,y:p1.y+t*d1y};}
+function ptOn(deg,cx,cy,r){return{x:cx+r*Math.cos(toRad(deg)),y:cy+r*Math.sin(toRad(deg))}}
+
+function calcMain(){
+  const t=currentType;
+  if(t==='central'){const arc=arcDiff(angles.A,angles.B);const a=arc<=180?arc:360-arc;return{central:a};}
+  if(t==='inscribed'){const arc=arcDiff(angles.A,angles.B);const a=arc<=180?arc:360-arc;return{'arco AB':a,inscrito:a/2};}
+  if(t==='semiinscribed'){const arc=arcDiff(angles.A,angles.B);const a=arc<=180?arc:360-arc;return{'arco AB':a,semi_inscrito:a/2};}
+  if(t==='interior'){const a1=arcDiff(angles.A,angles.C),a2=arcDiff(angles.B,angles.D);const v1=a1<=180?a1:360-a1,v2=a2<=180?a2:360-a2;return{'arco AC':v1,'arco BD':v2,interior:(v1+v2)/2};}
+  if(t==='exterior'){const a1=arcDiff(angles.A,angles.C),a2=arcDiff(angles.B,angles.D);const v1=a1<=180?a1:360-a1,v2=a2<=180?a2:360-a2;const big=Math.max(v1,v2),sm=Math.min(v1,v2);return{'arco mayor':big,'arco menor':sm,exterior:(big-sm)/2};}
+  if(t==='tangent'){const arc=arcDiff(angles.P,angles.A);const a=arc<=180?arc:360-arc;return{'arco PA':a,tangente:a/2};}
+  return{};
+}
+
+function drawScene1(){
+  const canvas=document.getElementById('c1');const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,420,420);
+  ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.strokeStyle='rgba(120,120,120,0.2)';ctx.lineWidth=1.5;ctx.stroke();
+  const cfg=TYPES[currentType],pts={};
+  cfg.points.forEach(p=>{pts[p]=ptOn(angles[p],CX,CY,R);pts[p].deg=angles[p];});
+  function dL(p1,p2,color,dashed){ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.setLineDash(dashed?[5,4]:[]);ctx.stroke();ctx.setLineDash([]);}
+  function dA(a1,a2,color){ctx.beginPath();ctx.arc(CX,CY,R,toRad(a1),toRad(a2),false);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;}
+  function dAA(v,p1,p2,color){const a1=Math.atan2(p1.y-v.y,p1.x-v.x),a2=Math.atan2(p2.y-v.y,p2.x-v.x);ctx.beginPath();ctx.arc(v.x,v.y,22,a1,a2,false);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;}
+  function dP(p,color,lbl){ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.stroke();ctx.font='500 13px system-ui,sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';const dx=p.x>CX?16:-16,dy=p.y>CY?14:-14;ctx.fillText(lbl,p.x+dx,p.y+dy);}
+  if(currentType==='central'){const O={x:CX,y:CY};dA(angles.A,angles.B,'#2563EB');dL(O,pts.A,'#2563EB');dL(O,pts.B,'#16A34A');dAA(O,pts.A,pts.B,'#8B5CF6');ctx.beginPath();ctx.arc(CX,CY,4,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();dP(pts.A,'#2563EB','A');dP(pts.B,'#16A34A','B');}
+  if(currentType==='inscribed'){dA(angles.A,angles.B,'#2563EB');dL(pts.P,pts.A,'#2563EB');dL(pts.P,pts.B,'#16A34A');dAA(pts.P,pts.A,pts.B,'#8B5CF6');dP(pts.A,'#2563EB','A');dP(pts.B,'#16A34A','B');dP(pts.P,'#DC2626','P');}
+  if(currentType==='semiinscribed'){dA(angles.A,angles.B,'#2563EB');const tang=toRad(angles.P),tx=-Math.sin(tang),ty=Math.cos(tang);dL({x:pts.P.x-tx*80,y:pts.P.y-ty*80},{x:pts.P.x+tx*80,y:pts.P.y+ty*80},'#DC2626',true);dL(pts.P,pts.A,'#2563EB');dP(pts.A,'#2563EB','A');dP(pts.B,'#16A34A','B');dP(pts.P,'#DC2626','P');}
+  if(currentType==='interior'){const int=lineIntersect(pts.A,pts.C,pts.B,pts.D);dA(angles.A,angles.C,'#2563EB');dA(angles.B,angles.D,'#DC2626');dL(pts.A,pts.C,'#2563EB');dL(pts.B,pts.D,'#DC2626');if(int)dAA(int,pts.A,pts.B,'#8B5CF6');dP(pts.A,'#2563EB','A');dP(pts.B,'#16A34A','B');dP(pts.C,'#DC2626','C');dP(pts.D,'#D97706','D');}
+  if(currentType==='exterior'){dA(angles.A,angles.C,'#2563EB');dA(angles.B,angles.D,'#DC2626');const ex={x:CX+(R+75)*Math.cos(toRad((angles.A+angles.B)/2)),y:CY+(R+75)*Math.sin(toRad((angles.A+angles.B)/2))};dL(ex,pts.A,'#2563EB');dL(ex,pts.C,'#2563EB');dL(ex,pts.B,'#DC2626');dL(ex,pts.D,'#DC2626');ctx.beginPath();ctx.arc(ex.x,ex.y,4,0,Math.PI*2);ctx.fillStyle='#8B5CF6';ctx.fill();dP(pts.A,'#2563EB','A');dP(pts.B,'#16A34A','B');dP(pts.C,'#DC2626','C');dP(pts.D,'#D97706','D');}
+  if(currentType==='tangent'){dA(angles.P,angles.A,'#2563EB');const tang=toRad(angles.P),tx=-Math.sin(tang),ty=Math.cos(tang);ctx.beginPath();ctx.moveTo(pts.P.x-tx*80,pts.P.y-ty*80);ctx.lineTo(pts.P.x+tx*80,pts.P.y+ty*80);ctx.strokeStyle='#DC2626';ctx.lineWidth=2;ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1;dL(pts.P,pts.A,'#2563EB');dAA(pts.P,{x:pts.P.x+tx*40,y:pts.P.y+ty*40},pts.A,'#8B5CF6');dP(pts.P,'#DC2626','P');dP(pts.A,'#2563EB','A');}
+  const vals=calcMain(),keys=Object.keys(vals),last=keys[keys.length-1];
+  document.getElementById('angles-display').innerHTML=keys.map(k=>'<div class="angle-pill '+(k===last?'highlight':'')+'"><div class="pill-label">'+k.replace(/_/g,' ')+'</div><div class="pill-val">'+Math.round(vals[k]*10)/10+'°</div></div>').join('');
+  document.getElementById('theorem-text').innerHTML=TYPES[currentType].theorem;
+}
+
+const c1=document.getElementById('c1');
+function getPos(e,canvas){const rect=canvas.getBoundingClientRect();const sx=canvas.width/rect.width,sy=canvas.height/rect.height;const cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-rect.left)*sx,y:(cy-rect.top)*sy};}
+function nearPt(pos,deg){const p=ptOn(deg,CX,CY,R);const dx=pos.x-p.x,dy=pos.y-p.y;return Math.sqrt(dx*dx+dy*dy)<20;}
+c1.addEventListener('mousedown',e=>{const pos=getPos(e,c1);TYPES[currentType].points.forEach(p=>{if(nearPt(pos,angles[p]))dragging=p;});});
+c1.addEventListener('touchstart',e=>{const pos=getPos(e,c1);TYPES[currentType].points.forEach(p=>{if(nearPt(pos,angles[p]))dragging=p;});},{passive:true});
+window.addEventListener('mousemove',e=>{if(!dragging)return;const pos=getPos(e,c1);let d=toDeg(Math.atan2(pos.y-CY,pos.x-CX));if(d<0)d+=360;angles[dragging]=d;drawScene1();});
+window.addEventListener('touchmove',e=>{if(!dragging)return;const pos=getPos(e,c1);let d=toDeg(Math.atan2(pos.y-CY,pos.x-CX));if(d<0)d+=360;angles[dragging]=d;drawScene1();},{passive:true});
+window.addEventListener('mouseup',()=>{dragging=null;});
+window.addEventListener('touchend',()=>{dragging=null;});
+document.getElementById('type-btns').addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;currentType=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));initAngles(currentType);drawScene1();});
+
+// ═══════════════════════════════════════════════
+// PÁGINA 2 — CLASIFICACIÓN
+// ═══════════════════════════════════════════════
+const KINDS={
+  agudo:{label:'Ángulo agudo',range:'0° < α < 90°',color:'#16A34A',bg:'#dcfce7',def:'Mide <strong>menos de 90°</strong>. Su apertura es menor que un ángulo recto.'},
+  recto:{label:'Ángulo recto',range:'α = 90°',color:'#2563EB',bg:'#dbeafe',def:'Mide exactamente <strong>90°</strong>. Sus lados son perpendiculares entre sí.'},
+  obtuso:{label:'Ángulo obtuso',range:'90° < α < 180°',color:'#D97706',bg:'#fef3c7',def:'Mide <strong>entre 90° y 180°</strong>. Más abierto que un recto pero menor que un llano.'},
+  llano:{label:'Ángulo llano',range:'α = 180°',color:'#7C3AED',bg:'#ede9fe',def:'Mide exactamente <strong>180°</strong>. Sus lados forman una línea recta.'},
+  reflexo:{label:'Ángulo reflexo',range:'180° < α < 360°',color:'#DC2626',bg:'#fee2e2',def:'Mide <strong>entre 180° y 360°</strong>. Mayor que el ángulo llano.'},
+  completo:{label:'Ángulo completo',range:'α = 360°',color:'#0F766E',bg:'#ccfbf1',def:'Mide exactamente <strong>360°</strong>. Una vuelta completa alrededor del vértice.'},
+  complementarios:{label:'Ángulos complementarios',range:'α + β = 90°',color:'#0369A1',bg:'#e0f2fe',def:'Dos ángulos son <strong>complementarios</strong> si su suma es 90°.'},
+  suplementarios:{label:'Ángulos suplementarios',range:'α + β = 180°',color:'#9333EA',bg:'#f3e8ff',def:'Dos ángulos son <strong>suplementarios</strong> si su suma es 180°.'},
+};
+let currentKind='agudo',sliderAngle=55;
+
+function drawKindScene(canvas,kind,angle){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');const W=canvas.width,H=canvas.height;
+  const cx=W/2,cy=H/2,r=Math.min(W,H)*0.38;
+  ctx.clearRect(0,0,W,H);
+  const k=KINDS[kind];
+  if(kind==='complementarios'){
+    const a1=Math.min(angle,89),a2=90-a1;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1;ctx.stroke();
+    const p0={x:cx+r,y:cy},p1={x:cx+r*Math.cos(toRad(-a1)),y:cy+r*Math.sin(toRad(-a1))},p2={x:cx,y:cy-r};
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p0.x,p0.y);ctx.strokeStyle='#0369A1';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p1.x,p1.y);ctx.strokeStyle='#16A34A';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p2.x,p2.y);ctx.strokeStyle='#0369A1';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(cx,cy,r*.23,toRad(-a1),0,false);ctx.strokeStyle='#16A34A';ctx.lineWidth=2;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(cx,cy,r*.33,toRad(-90),toRad(-a1),false);ctx.strokeStyle='#0369A1';ctx.lineWidth=2;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;
+    ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#16A34A';ctx.fillText(Math.round(a1)+'°',cx+r*.42,cy-r*.1);
+    ctx.fillStyle='#0369A1';ctx.fillText(Math.round(a2)+'°',cx+r*.1,cy-r*.48);
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.font='12px system-ui,sans-serif';ctx.fillText('Suma = 90°',cx,cy+r*.58);return;
+  }
+  if(kind==='suplementarios'){
+    const a1=Math.min(angle,179),a2=180-a1;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.5;ctx.stroke();
+    const p1={x:cx+r*Math.cos(toRad(-a1)),y:cy+r*Math.sin(toRad(-a1))};
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p1.x,p1.y);ctx.strokeStyle='#9333EA';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy,r*.25,toRad(-a1),0,false);ctx.strokeStyle='#16A34A';ctx.lineWidth=2.5;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(cx,cy,r*.34,toRad(-180),toRad(-a1),false);ctx.strokeStyle='#9333EA';ctx.lineWidth=2.5;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;
+    ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#16A34A';ctx.fillText(Math.round(a1)+'°',cx+r*.48,cy-r*.18);
+    ctx.fillStyle='#9333EA';ctx.fillText(Math.round(a2)+'°',cx-r*.38,cy-r*.18);
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.font='12px system-ui,sans-serif';ctx.fillText('Suma = 180°',cx,cy+r*.58);return;
+  }
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1.5;ctx.stroke();
+  const a=kind==='recto'?90:kind==='llano'?180:kind==='completo'?359.9:angle;
+  const rad=toRad(-a),qx=cx+r*Math.cos(rad),qy=cy+r*Math.sin(rad);
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r,cy);ctx.strokeStyle=k.color;ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(qx,qy);ctx.strokeStyle=k.color;ctx.lineWidth=2;ctx.stroke();
+  if(kind==='completo'){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=k.color;ctx.lineWidth=3;ctx.globalAlpha=.4;ctx.stroke();ctx.globalAlpha=1;}
+  else if(kind==='recto'){const sq=r*.08;ctx.beginPath();ctx.moveTo(cx+sq,cy);ctx.lineTo(cx+sq,cy-sq);ctx.lineTo(cx,cy-sq);ctx.strokeStyle=k.color;ctx.lineWidth=1.5;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,r*.27,toRad(-90),0,false);ctx.strokeStyle=k.color;ctx.lineWidth=2;ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1;}
+  else{ctx.beginPath();ctx.arc(cx,cy,r*.28,rad,0,false);ctx.strokeStyle=k.color;ctx.lineWidth=2.5;ctx.globalAlpha=.65;ctx.stroke();ctx.globalAlpha=1;ctx.font='bold 13px system-ui,sans-serif';ctx.fillStyle=k.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.round(a)+'°',cx+r*.45*Math.cos(rad/2),cy+r*.45*Math.sin(rad/2));}
+  ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle=k.color;ctx.fill();
+}
+
+function updateKindInfo(){
+  const k=KINDS[currentKind];
+  document.getElementById('kind-badge-wrap').innerHTML='<span class="kind-badge" style="background:'+k.bg+';color:'+k.color+'">'+k.range+'</span>';
+  document.getElementById('kind-text').innerHTML=k.def;
+}
+function classifyAngle(a){if(a>0&&a<90)return'agudo';if(a===90)return'recto';if(a>90&&a<180)return'obtuso';if(a===180)return'llano';if(a>180&&a<360)return'reflexo';return'agudo';}
+function autoClassify(angle){
+  if(['complementarios','suplementarios'].includes(currentKind))return;
+  const cls=classifyAngle(angle);
+  if(currentKind!==cls){currentKind=cls;document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===cls));updateKindInfo();}
+}
+document.getElementById('kind-btns').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;currentKind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));updateKindInfo();drawKindScene(document.getElementById('c2'),currentKind,sliderAngle);});
+document.getElementById('angle-slider').addEventListener('input',function(){sliderAngle=parseInt(this.value);document.getElementById('angle-val').textContent=sliderAngle+'°';autoClassify(sliderAngle);drawKindScene(document.getElementById('c2'),currentKind,sliderAngle);});
+
+// ═══════════════════════════════════════════════
+// PÁGINA 3 — QUIZ
+// ═══════════════════════════════════════════════
+const QUIZ_BANK=[
+  {q:'¿Cuánto mide el ángulo central si el arco que abarca es de 72°?',img:{type:'central',a1:0,a2:72},opts:['36°','72°','144°','18°'],ans:1,exp:'El ángulo central es igual al arco que abarca. Arco = 72° → ángulo central = 72°.'},
+  {q:'Un ángulo inscrito abarca un arco de 100°. ¿Cuánto mide el ángulo inscrito?',img:null,opts:['100°','200°','50°','25°'],ans:2,exp:'El ángulo inscrito = arco / 2. Arco = 100° → inscrito = 50°.'},
+  {q:'¿Cómo se llama el ángulo cuyo vértice está en el centro de la circunferencia?',img:null,opts:['Ángulo inscrito','Ángulo central','Ángulo exterior','Ángulo semi-inscrito'],ans:1,exp:'El ángulo cuyo vértice coincide con el centro se llama ángulo central.'},
+  {q:'Dos cuerdas se cruzan. Los arcos interceptados miden 80° y 60°. ¿Cuánto mide el ángulo interior?',img:null,opts:['140°','70°','20°','40°'],ans:1,exp:'Ángulo interior = (80 + 60) / 2 = 70°.'},
+  {q:'Un ángulo mide 35°. ¿Cómo se clasifica?',img:null,opts:['Obtuso','Recto','Agudo','Reflexo'],ans:2,exp:'Un ángulo agudo mide entre 0° y 90°. 35° está en ese rango.'},
+  {q:'¿Cuánto mide el complemento de un ángulo de 28°?',img:null,opts:['152°','62°','72°','28°'],ans:1,exp:'Complementarios suman 90°. Complemento = 90° − 28° = 62°.'},
+  {q:'¿Cuánto mide el suplemento de un ángulo de 115°?',img:null,opts:['245°','65°','75°','155°'],ans:1,exp:'Suplementarios suman 180°. Suplemento = 180° − 115° = 65°.'},
+  {q:'Un ángulo mide 180°. ¿Cómo se llama?',img:null,opts:['Recto','Reflexo','Llano','Completo'],ans:2,exp:'El ángulo llano mide exactamente 180°.'},
+  {q:'El ángulo exterior tiene arcos de 130° y 50°. ¿Cuánto mide?',img:null,opts:['90°','40°','65°','180°'],ans:1,exp:'Ángulo exterior = (130 − 50) / 2 = 40°.'},
+  {q:'¿Qué tipo de ángulo mide entre 90° y 180°?',img:null,opts:['Agudo','Recto','Reflexo','Obtuso'],ans:3,exp:'El ángulo obtuso mide entre 90° y 180°.'},
+  {q:'El ángulo central es el doble del inscrito que abarca el mismo arco. ¿Verdadero o falso?',img:null,opts:['Verdadero','Falso'],ans:0,exp:'Central = arco, inscrito = arco/2. El central es el doble del inscrito. ¡Verdadero!'},
+  {q:'¿Qué mide un ángulo mide 250°. ¿Cómo se clasifica?',img:null,opts:['Obtuso','Llano','Reflexo','Completo'],ans:2,exp:'El ángulo reflexo mide entre 180° y 360°.'},
+  {q:'¿Cuánto mide un ángulo recto?',img:null,opts:['45°','180°','90°','360°'],ans:2,exp:'El ángulo recto mide exactamente 90°.'},
+  {q:'Dos ángulos suplementarios son 3x y 2x. ¿Cuánto mide el mayor?',img:null,opts:['54°','108°','72°','36°'],ans:1,exp:'3x + 2x = 180° → x = 36°. El mayor (3x) = 108°.'},
+  {q:'¿Qué mide el ángulo semi-inscrito respecto al arco interceptado?',img:null,opts:['El doble','Lo mismo','La mitad','Un cuarto'],ans:2,exp:'El ángulo semi-inscrito mide la mitad del arco interceptado.'},
+  // Preguntas sobre funciones trigonométricas
+  {q:'¿Cuál es el valor de sen(30°)?',img:null,opts:['√3/2','1/2','√2/2','1'],ans:1,exp:'sen(30°) = 1/2. Es uno de los valores más importantes de los ángulos notables.'},
+  {q:'¿Cuál es el valor de cos(60°)?',img:null,opts:['√3/2','√2/2','1/2','0'],ans:2,exp:'cos(60°) = 1/2. Recuerda: cos(60°) = sen(30°) por ser ángulos complementarios.'},
+  {q:'¿Cuál es el valor de tan(45°)?',img:null,opts:['√3','0','√2/2','1'],ans:3,exp:'tan(45°) = sen(45°)/cos(45°) = (√2/2)/(√2/2) = 1.'},
+  {q:'¿En qué cuadrante el seno es positivo y el coseno es negativo?',img:null,opts:['Cuadrante I','Cuadrante II','Cuadrante III','Cuadrante IV'],ans:1,exp:'En el cuadrante II (entre 90° y 180°): sen > 0, cos < 0. Recuerda: "Solo Seno" en el II.'},
+  {q:'¿Cuál es la identidad pitagórica fundamental?',img:null,opts:['sen²θ − cos²θ = 1','sen²θ + cos²θ = 1','tan²θ + sen²θ = 1','cos²θ − sen²θ = 0'],ans:1,exp:'La identidad pitagórica fundamental es sen²θ + cos²θ = 1, que se deriva del teorema de Pitágoras en la circunferencia unitaria.'},
+  {q:'¿Cuál es el período de la función coseno?',img:null,opts:['90°','180°','270°','360°'],ans:3,exp:'El coseno, al igual que el seno, tiene un período de 360° (o 2π radianes). Esto significa que cos(θ) = cos(θ + 360°).'},
+  {q:'¿Cuánto vale sen(90°)?',img:null,opts:['0','1/2','√2/2','1'],ans:3,exp:'sen(90°) = 1. En la circunferencia unitaria, el punto a 90° es (0, 1), y el seno es la coordenada y.'},
+  {q:'¿Cuánto vale cos(180°)?',img:null,opts:['0','1','−1','√2/2'],ans:2,exp:'cos(180°) = −1. En la circunferencia unitaria, el punto a 180° es (−1, 0), y el coseno es la coordenada x.'},
+  {q:'¿Cuál es la relación correcta para la tangente?',img:null,opts:['tan θ = cos θ / sen θ','tan θ = sen θ · cos θ','tan θ = sen θ / cos θ','tan θ = 1 / sen θ'],ans:2,exp:'tan θ = sen θ / cos θ. Esta relación se obtiene directamente de las definiciones en el triángulo rectángulo (opuesto/adyacente).'},
+  {q:'Si sen θ = 0.5, ¿cuál es el ángulo principal θ (entre 0° y 90°)?',img:null,opts:['30°','45°','60°','90°'],ans:0,exp:'arcsen(0.5) = 30°. Esto corresponde al ángulo notable de 30° donde sen(30°) = 1/2.'},
+  {q:'¿Cuál es el valor de tan(90°)?',img:null,opts:['0','1','−1','Indefinido'],ans:3,exp:'tan(90°) es indefinido porque cos(90°) = 0 y no se puede dividir entre cero. La tangente tiene asíntotas verticales en 90° y 270°.'},
+  {q:'En el cuadrante III, ¿qué funciones son positivas?',img:null,opts:['Seno y coseno','Solo el coseno','Solo la tangente','Todas'],ans:2,exp:'En el cuadrante III (180°–270°), solo la tangente es positiva. Seno y coseno son negativos, pero como tan = sen/cos, el cociente de dos negativos es positivo.'},
+];
+let quizQuestions=[],quizIdx=0,quizCorrect=0,quizWrong=0,quizAnswered=false;
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){quizQuestions=shuffle(QUIZ_BANK).slice(0,10);quizIdx=0;quizCorrect=0;quizWrong=0;quizAnswered=false;document.getElementById('quiz-final').style.display='none';document.getElementById('quiz-next').style.display='none';renderQuestion();}
+function renderQuestion(){
+  if(quizIdx>=quizQuestions.length){showFinal();return;}
+  const q=quizQuestions[quizIdx];quizAnswered=false;
+  document.getElementById('quiz-progress').style.width=((quizIdx/quizQuestions.length)*100)+'%';
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-fb').style.display='none';document.getElementById('quiz-next').style.display='none';
+  const optsEl=document.getElementById('quiz-opts');
+  optsEl.innerHTML=q.opts.map((o,i)=>'<button class="quiz-opt" data-idx="'+i+'">'+o+'</button>').join('');
+  optsEl.querySelectorAll('.quiz-opt').forEach(btn=>btn.addEventListener('click',function(){
+    if(quizAnswered)return;quizAnswered=true;
+    const chosen=parseInt(this.dataset.idx),correct=chosen===q.ans;
+    if(correct){quizCorrect++;this.classList.add('correct');}else{quizWrong++;this.classList.add('wrong');optsEl.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');}
+    optsEl.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+    const fb=document.getElementById('quiz-fb');fb.className='quiz-feedback '+(correct?'ok':'fail');fb.textContent=q.exp;fb.style.display='block';
+    document.getElementById('quiz-next').style.display='inline-block';
+    updateScoreDisplay();drawQuizImg(q);
+  }));
+  drawQuizImg(q);updateScoreDisplay();
+}
+function drawQuizImg(q){
+  const canvas=document.getElementById('cq');const ctx=canvas.getContext('2d');ctx.clearRect(0,0,240,240);
+  ctx.font='13px system-ui,sans-serif';ctx.fillStyle='rgba(0,0,0,.3)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Responde la pregunta',120,120);
+}
+function updateScoreDisplay(){document.getElementById('sq-ok').textContent=quizCorrect;document.getElementById('sq-fail').textContent=quizWrong;document.getElementById('sq-total').textContent=quizIdx+(quizAnswered?1:0);}
+function showFinal(){
+  document.getElementById('quiz-progress').style.width='100%';document.getElementById('quiz-opts').innerHTML='';document.getElementById('quiz-fb').style.display='none';document.getElementById('quiz-next').style.display='none';document.getElementById('quiz-q').textContent='';
+  const pct=Math.round((quizCorrect/quizQuestions.length)*100);
+  let msg=pct>=90?'¡Excelente dominio!':pct>=70?'¡Muy bien! Sigue practicando.':pct>=50?'Buen intento. Repasa los teoremas.':'Revisa la teoría y vuelve a intentarlo.';
+  document.getElementById('quiz-final-text').innerHTML='Obtuviste <strong>'+quizCorrect+' de '+quizQuestions.length+'</strong> correctas ('+pct+'%).<br><br>'+msg;
+  document.getElementById('quiz-final').style.display='block';
+  const canvas=document.getElementById('cq');const ctx=canvas.getContext('2d');ctx.clearRect(0,0,240,240);
+  ctx.font='bold 38px system-ui,sans-serif';ctx.fillStyle='#1d4ed8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pct+'%',120,100);
+  ctx.font='14px system-ui,sans-serif';ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillText(quizCorrect+'/'+quizQuestions.length,120,140);
+}
+document.getElementById('quiz-next').addEventListener('click',()=>{quizIdx++;renderQuestion();});
+document.getElementById('quiz-restart').addEventListener('click',startQuiz);
+
+// ═══════════════════════════════════════════════
+// PÁGINA 4 — CONVERSIÓN
+// ═══════════════════════════════════════════════
+function updateConv(){
+  const deg=parseFloat(document.getElementById('sl-deg').value);
+  document.getElementById('sl-deg-val').textContent=deg+'°';
+  const{g,m,s}=decToGMS(deg);const rad=toRad(deg);const pi=fractionPi(deg);
+  document.getElementById('res-gms').innerHTML=g+'° '+m+"' "+s+'"';
+  document.getElementById('res-rad-s').innerHTML=rad.toFixed(6)+' <span>rad</span>';
+  document.getElementById('res-g').textContent=g;
+  document.getElementById('res-m').innerHTML=m+" <span>'</span>";
+  document.getElementById('res-s').innerHTML=s+' <span>"</span>';
+  document.getElementById('res-pi').textContent=pi||'≈ '+rad.toFixed(4)+' rad';
+  const cls=classifyDeg(deg);
+  document.getElementById('clasificacion').innerHTML='<span style="background:#f0f0ee;color:'+cls.color+';padding:3px 10px;border-radius:100px;font-size:12px;font-weight:600">'+cls.label+'</span>';
+  const mDec=(deg-g)*60;
+  document.getElementById('step-by-step').innerHTML=
+    '1. Decimal: <strong>'+deg+'°</strong><br>2. Grados: floor('+deg+') = <strong>'+g+'°</strong><br>'+
+    '3. Parte dec × 60: '+rnd(deg-g,6)+' × 60 = <strong>'+rnd(mDec,4)+'</strong><br>'+
+    '4. Minutos: floor('+rnd(mDec,4)+') = <strong>'+m+"'</strong><br>"+
+    '5. Segundos: ('+rnd(mDec,4)+' − '+m+') × 60 = <strong>'+s+'"</strong><br>'+
+    '6. GMS: <strong>'+g+'° '+m+"' "+s+'"</strong><br>'+
+    '7. Radianes: '+deg+' × π/180 = <strong>'+rad.toFixed(6)+' rad</strong>';
+  drawConvViz(deg);
+}
+function drawConvViz(deg){
+  const canvas=document.getElementById('cv-conv');if(!canvas)return;
+  const ctx=canvas.getContext('2d');const cx=130,cy=130,r=100;ctx.clearRect(0,0,260,260);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(260,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,260);ctx.stroke();
+  const rad=toRad(-deg);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,rad,deg>0);ctx.strokeStyle='#2563EB';ctx.lineWidth=3;ctx.globalAlpha=.4;ctx.stroke();ctx.globalAlpha=1;
+  const ex=cx+r*Math.cos(rad),ey=cy+r*Math.sin(rad);
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r,cy);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.strokeStyle='#2563EB';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(ex,ey,5,0,Math.PI*2);ctx.fillStyle='#2563EB';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,28,0,rad,deg>0);ctx.strokeStyle='#8B5CF6';ctx.lineWidth=2;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;
+  ctx.font='bold 12px system-ui,sans-serif';ctx.fillStyle='#2563EB';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(Math.abs(rad)>0.1)ctx.fillText(deg+'°',cx+44*Math.cos(rad/2),cy+44*Math.sin(rad/2));
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.font='10px system-ui,sans-serif';
+  ctx.fillText('0°',cx+r+10,cy);ctx.textAlign='center';ctx.fillText('90°',cx,cy-r-10);ctx.fillText('180°',cx-r-16,cy);ctx.fillText('270°',cx,cy+r+10);
+}
+function convertGMS(){
+  const g=parseFloat(document.getElementById('in-g').value)||0;
+  const m=parseFloat(document.getElementById('in-m').value)||0;
+  const s=parseFloat(document.getElementById('in-s2').value)||0;
+  const dec=gmsToDec(g,m,s);const rad=toRad(dec);const pi=fractionPi(dec);
+  document.getElementById('res-manual').innerHTML=
+    '<div class="card"><div class="lbl">Decimal</div><div class="big-val" style="font-size:17px">'+rnd(dec,6)+'°</div></div>'+
+    '<div class="card"><div class="lbl">Radianes</div><div class="big-val" style="font-size:17px">'+rad.toFixed(6)+'</div></div>'+
+    '<div class="card"><div class="lbl">Fracción π</div><div class="big-val" style="font-size:14px">'+(pi||'≈ '+rad.toFixed(4))+'</div></div>';
+  document.getElementById('step-manual').innerHTML='<strong>Decimal</strong> = '+g+' + '+m+'/60 + '+s+'/3600 = <strong>'+rnd(dec,6)+'°</strong><br><strong>Radianes</strong> = '+rnd(dec,6)+' × π/180 = <strong>'+rad.toFixed(6)+' rad</strong>';
+}
+function convertRad(){
+  const rad=parseFloat(document.getElementById('in-rad').value)||0;
+  const dec=rad*180/Math.PI;const{g,m,s}=decToGMS(dec);const pi=fractionPi(dec);
+  document.getElementById('res-rad-manual').innerHTML=
+    '<div class="card"><div class="lbl">Decimal</div><div class="big-val" style="font-size:17px">'+rnd(dec,6)+'°</div></div>'+
+    '<div class="card"><div class="lbl">G° M\' S"</div><div class="big-val" style="font-size:14px">'+g+'° '+m+"' "+s+'"</div></div>'+
+    '<div class="card"><div class="lbl">Fracción π</div><div class="big-val" style="font-size:14px">'+(pi||'≈ '+rad.toFixed(4))+'</div></div>';
+  document.getElementById('step-rad-manual').innerHTML='<strong>Decimal</strong> = '+rad+' × 180/π = <strong>'+rnd(dec,6)+'°</strong><br><strong>GMS</strong>: g='+g+'°, m='+m+"', s=<strong>"+s+'"</strong>';
+}
+const REF=[  [0,"0° 0' 0\"",0,'0'],[15,"15° 0' 0\"",Math.PI/12,'π/12'],[30,"30° 0' 0\"",Math.PI/6,'π/6'],[45,"45° 0' 0\"",Math.PI/4,'π/4'],[60,"60° 0' 0\"",Math.PI/3,'π/3'],[90,"90° 0' 0\"",Math.PI/2,'π/2'],[120,"120° 0' 0\"",2*Math.PI/3,'2π/3'],[135,"135° 0' 0\"",3*Math.PI/4,'3π/4'],[150,"150° 0' 0\"",5*Math.PI/6,'5π/6'],[180,"180° 0' 0\"",Math.PI,'π'],[210,"210° 0' 0\"",7*Math.PI/6,'7π/6'],[225,"225° 0' 0\"",5*Math.PI/4,'5π/4'],[240,"240° 0' 0\"",4*Math.PI/3,'4π/3'],[270,"270° 0' 0\"",3*Math.PI/2,'3π/2'],[300,"300° 0' 0\"",5*Math.PI/3,'5π/3'],[315,"315° 0' 0\"",7*Math.PI/4,'7π/4'],[330,"330° 0' 0\"",11*Math.PI/6,'11π/6'],[360,"360° 0' 0\"",2*Math.PI,'2π']];
+function buildRefTable(){document.getElementById('ref-table').innerHTML=REF.map(([d,gms,r,pi])=>'<tr style="border-bottom:1px solid #f0f0ee"><td style="padding:5px 4px">'+d+'°</td><td style="padding:5px 4px;color:#666">'+gms+'</td><td style="padding:5px 4px;color:#1d4ed8">'+r.toFixed(4)+'</td><td style="padding:5px 4px;color:#16A34A">'+pi+'</td></tr>').join('');}
+const NOTABLES=[{deg:0,label:'0°',rad:'0',info:'Ángulo nulo.'},{deg:30,label:'30°',rad:'π/6',info:"30° 0' 0\" = π/6 ≈ 0.5236 rad. Sen=1/2, Cos=√3/2."},{deg:45,label:'45°',rad:'π/4',info:"45° 0' 0\" = π/4 ≈ 0.7854 rad. Sen=Cos=√2/2."},{deg:60,label:'60°',rad:'π/3',info:"60° 0' 0\" = π/3 ≈ 1.0472 rad. Sen=√3/2, Cos=1/2."},{deg:90,label:'90°',rad:'π/2',info:"90° 0' 0\" = π/2 ≈ 1.5708 rad. Recto. Sen=1, Cos=0."},{deg:120,label:'120°',rad:'2π/3',info:"120° = 2π/3 ≈ 2.0944 rad. Sen=√3/2, Cos=-1/2."},{deg:135,label:'135°',rad:'3π/4',info:"135° = 3π/4 ≈ 2.3562 rad."},{deg:150,label:'150°',rad:'5π/6',info:"150° = 5π/6 ≈ 2.618 rad. Sen=1/2, Cos=-√3/2."},{deg:180,label:'180°',rad:'π',info:"180° = π ≈ 3.1416 rad. Llano. Sen=0, Cos=-1."},{deg:270,label:'270°',rad:'3π/2',info:"270° = 3π/2 ≈ 4.7124 rad. Sen=-1, Cos=0."},{deg:360,label:'360°',rad:'2π',info:"360° = 2π ≈ 6.2832 rad. Completo."}];
+let selNotable=0;
+function buildNotables(){
+  const el=document.getElementById('notable-btns');
+  el.innerHTML=NOTABLES.map((n,i)=>'<button class="btn-cv '+(i===0?'active':'')+'" data-ni="'+i+'" style="padding:6px 8px;font-size:12px">'+n.label+'<br><span style="font-size:10px;opacity:.6">'+n.rad+'</span></button>').join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-ni]');if(!b)return;selNotable=parseInt(b.dataset.ni);el.querySelectorAll('[data-ni]').forEach(x=>x.classList.toggle('active',x===b));updateNotable();});
+  updateNotable();
+}
+function updateNotable(){
+  const n=NOTABLES[selNotable];
+  document.getElementById('notable-detail').innerHTML='<strong>Grados:</strong> '+n.deg+'°<br><strong>G° M\' S":</strong> '+n.deg+"° 0' 0\"<br><strong>Rad:</strong> "+n.rad+' ≈ '+rnd(n.deg*Math.PI/180,6)+' rad<br><strong>Info:</strong> '+n.info;
+  drawRueda(n.deg);
+}
+function drawRueda(highlighted){
+  const canvas=document.getElementById('cv-rueda');if(!canvas)return;
+  const ctx=canvas.getContext('2d');const cx=190,cy=190,r=120,r2=136,r3=153;ctx.clearRect(0,0,380,380);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1.5;ctx.stroke();
+  const degs=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+  const pis=['0','π/6','π/4','π/3','π/2','2π/3','3π/4','5π/6','π','7π/6','5π/4','4π/3','3π/2','5π/3','7π/4','11π/6'];
+  degs.forEach((d,i)=>{
+    const rad=toRad(-d),isHL=Math.abs(d-highlighted)<0.5;
+    const ex=cx+r*Math.cos(rad),ey=cy+r*Math.sin(rad);
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.strokeStyle=isHL?'#1d4ed8':'rgba(0,0,0,.1)';ctx.lineWidth=isHL?2:1;ctx.stroke();
+    ctx.beginPath();ctx.arc(ex,ey,isHL?6:3.5,0,Math.PI*2);ctx.fillStyle=isHL?'#1d4ed8':'rgba(0,0,0,.3)';ctx.fill();
+    const lx=cx+(r2+10)*Math.cos(rad),ly=cy+(r2+10)*Math.sin(rad);
+    ctx.font=(isHL?'bold ':'')+'11px system-ui,sans-serif';ctx.fillStyle=isHL?'#1d4ed8':'rgba(0,0,0,.6)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d+'°',lx,ly);
+    const px=cx+(r3+14)*Math.cos(rad),py=cy+(r3+14)*Math.sin(rad);
+    ctx.font='11px system-ui,sans-serif';ctx.fillStyle=isHL?'#7C3AED':'rgba(0,0,0,.4)';ctx.fillText(pis[i],px,py);
+  });
+  ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
+  const hRad=toRad(-highlighted);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,hRad,highlighted>0);ctx.strokeStyle='#1d4ed8';ctx.lineWidth=2.5;ctx.globalAlpha=.3;ctx.stroke();ctx.globalAlpha=1;
+}
+
+document.getElementById('sl-deg').addEventListener('input',updateConv);
+document.querySelectorAll('[data-ctab]').forEach(t=>t.addEventListener('click',function(){
+  document.querySelectorAll('[data-ctab]').forEach(x=>x.classList.remove('active'));this.classList.add('active');
+  const tab=this.dataset.ctab;
+  document.getElementById('cpane-slider').style.display=tab==='slider'?'':'none';
+  document.getElementById('cpane-manual').style.display=tab==='manual'?'':'none';
+  document.getElementById('cpane-rueda').style.display=tab==='rueda'?'':'none';
+  if(tab==='manual'){buildRefTable();convertGMS();convertRad();}
+  if(tab==='rueda')buildNotables();
+}));
+
+// ═══════════════════════════════════════════════
+// PÁGINA 5 — FUNCIONES TRIGONOMÉTRICAS
+// ═══════════════════════════════════════════════
+let trigAngle=45, trigAnim=false, trigTrace=true, trigAnimId=null;
+let trigFns={sin:true,cos:true,tan:true};
+const SC='#2563EB', CC='#16A34A', TC='#D97706';
+
+function toggleFn(fn){trigFns[fn]=!trigFns[fn];document.getElementById('btn-'+fn).classList.toggle('on',trigFns[fn]);drawTrig();}
+function toggleTrigAnim(){
+  trigAnim=!trigAnim;
+  document.getElementById('trig-anim-btn').textContent=trigAnim?'⏹ Detener':'▶ Animar';
+  if(trigAnim)animTrig();else cancelAnimationFrame(trigAnimId);
+}
+function toggleTrace(){
+  trigTrace=!trigTrace;
+  const tb=document.getElementById('trig-trace-btn');
+  tb.style.background=trigTrace?'#dbeafe':'';tb.style.color=trigTrace?'#1d4ed8':'';
+  drawTrig();
+}
+function animTrig(){if(!trigAnim)return;trigAngle=(trigAngle+0.7)%360;document.getElementById('trig-sl').value=Math.round(trigAngle);drawTrig();trigAnimId=requestAnimationFrame(animTrig);}
+
+document.getElementById('trig-sl').addEventListener('input',function(){
+  trigAngle=parseFloat(this.value);
+  if(trigAnim){cancelAnimationFrame(trigAnimId);trigAnim=false;document.getElementById('trig-anim-btn').textContent='▶ Animar';}
+  drawTrig();
+});
+
+function drawUnitCircle(){
+  const cv=document.getElementById('cv-unit');if(!cv)return;
+  const ctx=cv.getContext('2d');const W=370,H=370,cx=185,cy=185,R=140;
+  ctx.clearRect(0,0,W,H);
+  // Background
+  ctx.fillStyle='#fafaf9';ctx.fillRect(0,0,W,H);
+  // Grid
+  for(let i=-1;i<=1;i++){
+    ctx.beginPath();ctx.moveTo(cx+i*R,0);ctx.lineTo(cx+i*R,H);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,cy+i*R);ctx.lineTo(W,cy+i*R);ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(10,cy);ctx.lineTo(W-10,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,10);ctx.lineTo(cx,H-10);ctx.stroke();
+  // Axis labels
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.font='12px system-ui,sans-serif';
+  ctx.textAlign='center';ctx.fillText('1',cx+R+12,cy-5);ctx.fillText('-1',cx-R-14,cy-5);
+  ctx.textAlign='left';ctx.fillText('1',cx+6,cy-R+5);ctx.fillText('-1',cx+6,cy+R+5);
+  ctx.textAlign='center';ctx.fillText('O',cx,cy+14);
+  // Marks on circle
+  [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330].forEach(d=>{
+    const r=toRad(d);
+    ctx.beginPath();ctx.arc(cx+R*Math.cos(r),cy-R*Math.sin(r),2.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,0,0,.15)';ctx.fill();
+  });
+  // Unit circle
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=1.5;ctx.stroke();
+  const a=toRad(trigAngle);
+  const px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);
+  const sv=Math.sin(a),cv2=Math.cos(a),tv=Math.tan(a);
+  // Angle arc
+  ctx.beginPath();ctx.arc(cx,cy,30,0,-a,sv<0);ctx.strokeStyle='#888';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.font='bold 11px system-ui,sans-serif';ctx.fillStyle='#555';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(Math.round(trigAngle)+'°',cx+47*Math.cos(-a/2),cy+47*Math.sin(-a/2));
+  // COS (horizontal, green)
+  if(trigFns.cos){
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,cy);ctx.strokeStyle=CC;ctx.lineWidth=3.5;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;
+    ctx.font='bold 11px system-ui,sans-serif';ctx.fillStyle=CC;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('cos θ',(cx+px)/2,cy+(sv>=0?14:-15));
+  }
+  // SIN (vertical, blue)
+  if(trigFns.sin){
+    ctx.beginPath();ctx.moveTo(px,cy);ctx.lineTo(px,py);ctx.strokeStyle=SC;ctx.lineWidth=3.5;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;
+    ctx.font='bold 11px system-ui,sans-serif';ctx.fillStyle=SC;ctx.textAlign=cv2>=0?'left':'right';ctx.textBaseline='middle';
+    ctx.fillText('sin θ',px+(cv2>=0?7:-7),(cy+py)/2);
+  }
+  // Radius
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,py);ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2;ctx.stroke();
+  // TAN (orange, tangent at x=1)
+  if(trigFns.tan&&Math.abs(cv2)>0.05){
+    const tanY=cy-R*tv;const tC=Math.max(cy-R*3.2,Math.min(cy+R*3.2,tanY));
+    ctx.beginPath();ctx.moveTo(cx+R,cy-R*3.2);ctx.lineTo(cx+R,cy+R*3.2);ctx.strokeStyle='rgba(217,119,6,.1)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+R,cy);ctx.lineTo(cx+R,tC);ctx.strokeStyle=TC;ctx.lineWidth=3.5;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R,tC);ctx.strokeStyle=TC;ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.globalAlpha=.35;ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
+    ctx.font='bold 11px system-ui,sans-serif';ctx.fillStyle=TC;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('tan θ',cx+R+7,(cy+tC)/2);
+    ctx.beginPath();ctx.arc(cx+R,tC,4,0,Math.PI*2);ctx.fillStyle=TC;ctx.fill();
+  }
+  // Right-angle mark
+  if(trigFns.sin&&trigFns.cos){
+    const sq=6,dx2=cv2>=0?1:-1,dy2=sv>=0?-1:1;
+    ctx.beginPath();ctx.moveTo(px,cy+dy2*sq);ctx.lineTo(px-dx2*sq,cy+dy2*sq);ctx.lineTo(px-dx2*sq,cy);
+    ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=1;ctx.stroke();
+  }
+  // Point on circle
+  ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fillStyle='#1a1a18';ctx.fill();
+  ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  // Coordinate label
+  ctx.font='500 11px system-ui,sans-serif';ctx.fillStyle='#1a1a18';
+  ctx.textAlign=cv2>=0?'left':'right';ctx.textBaseline=sv>=0?'bottom':'top';
+  ctx.fillText('('+cv2.toFixed(2)+', '+sv.toFixed(2)+')',px+(cv2>=0?10:-10),py+(sv>=0?-8:8));
+  // Dashed projections
+  ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle='rgba(0,0,0,.1)';
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(cx,py);ctx.stroke();
+  ctx.setLineDash([]);
+  // Origin dot
+  ctx.beginPath();ctx.arc(cx,cy,3.5,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
+}
+
+function drawTrigGraph(){
+  const cv=document.getElementById('cv-graph');if(!cv)return;
+  const ctx=cv.getContext('2d');const W=cv.width,H=230,midY=H/2,scX=W/360,scY=80;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fafaf9';ctx.fillRect(0,0,W,H);
+  // Grid
+  [0,90,180,270,360].forEach(d=>{
+    ctx.beginPath();ctx.moveTo(d*scX,0);ctx.lineTo(d*scX,H);ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.font='10px system-ui,sans-serif';ctx.textAlign='center';
+    if(d>0&&d<360)ctx.fillText(d+'°',d*scX,H-4);
+  });
+  [-1,-.5,0,.5,1].forEach(v=>{
+    ctx.beginPath();ctx.moveTo(0,midY-v*scY);ctx.lineTo(W,midY-v*scY);ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=1;ctx.stroke();
+    if(v!==0){ctx.fillStyle='rgba(0,0,0,.25)';ctx.font='10px system-ui,sans-serif';ctx.textAlign='right';ctx.fillText(v,28,midY-v*scY+4);}
+  });
+  ctx.beginPath();ctx.moveTo(0,midY);ctx.lineTo(W,midY);ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=1.5;ctx.stroke();
+  // Trace fills
+  if(trigTrace){
+    if(trigFns.sin){ctx.save();ctx.beginPath();ctx.moveTo(0,midY);for(let d=0;d<=trigAngle;d++)ctx.lineTo(d*scX,midY-Math.sin(toRad(d))*scY);ctx.lineTo(trigAngle*scX,midY);ctx.closePath();ctx.fillStyle='rgba(37,99,235,.1)';ctx.fill();ctx.restore();}
+    if(trigFns.cos){ctx.save();ctx.beginPath();ctx.moveTo(0,midY);for(let d=0;d<=trigAngle;d++)ctx.lineTo(d*scX,midY-Math.cos(toRad(d))*scY);ctx.lineTo(trigAngle*scX,midY);ctx.closePath();ctx.fillStyle='rgba(22,163,74,.1)';ctx.fill();ctx.restore();}
+  }
+  // Curves
+  if(trigFns.sin){
+    ctx.beginPath();ctx.strokeStyle=SC;ctx.lineWidth=2.5;
+    for(let d=0;d<=360;d++){const x=d*scX,y=midY-Math.sin(toRad(d))*scY;d===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+    const dx=trigAngle*scX,dy=midY-Math.sin(toRad(trigAngle))*scY;
+    ctx.beginPath();ctx.arc(dx,dy,6,0,Math.PI*2);ctx.fillStyle=SC;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(dx,midY);ctx.lineTo(dx,dy);ctx.strokeStyle=SC;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.globalAlpha=.5;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  if(trigFns.cos){
+    ctx.beginPath();ctx.strokeStyle=CC;ctx.lineWidth=2.5;
+    for(let d=0;d<=360;d++){const x=d*scX,y=midY-Math.cos(toRad(d))*scY;d===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+    const dx=trigAngle*scX,dy=midY-Math.cos(toRad(trigAngle))*scY;
+    ctx.beginPath();ctx.arc(dx,dy,6,0,Math.PI*2);ctx.fillStyle=CC;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  }
+  if(trigFns.tan){
+    ctx.save();let pen=false;
+    for(let d=0;d<=360;d+=0.5){
+      const tv=Math.tan(toRad(d));
+      if(Math.abs(tv)>4.5){if(pen){ctx.strokeStyle=TC;ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.stroke();}ctx.beginPath();pen=false;continue;}
+      const x=d*scX,y=midY-tv*scY;
+      if(!pen){ctx.moveTo(x,y);pen=true;}else ctx.lineTo(x,y);
+    }
+    if(pen){ctx.strokeStyle=TC;ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.stroke();}
+    ctx.restore();
+    const tv=Math.tan(toRad(trigAngle));
+    if(Math.abs(tv)<=4.5){const dx=trigAngle*scX,dy=midY-tv*scY;ctx.beginPath();ctx.arc(dx,dy,6,0,Math.PI*2);ctx.fillStyle=TC;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
+  }
+  // Vertical cursor
+  ctx.beginPath();ctx.moveTo(trigAngle*scX,0);ctx.lineTo(trigAngle*scX,H);ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  // Legend
+  const items=[];if(trigFns.sin)items.push({c:SC,t:'sin θ'});if(trigFns.cos)items.push({c:CC,t:'cos θ'});if(trigFns.tan)items.push({c:TC,t:'tan θ'});
+  items.forEach((it,i)=>{ctx.fillStyle=it.c;ctx.fillRect(W-90,10+i*17,14,3);ctx.font='11px system-ui,sans-serif';ctx.fillStyle='#444';ctx.textAlign='left';ctx.fillText(it.t,W-72,14+i*17);});
+}
+
+function updateTrigPanels(){
+  const a=toRad(trigAngle);
+  const s=Math.sin(a),c=Math.cos(a),t=Math.tan(a);
+  const deg=Math.round(trigAngle);
+  document.getElementById('trig-deg-big').innerHTML=deg+'<span>°</span>';
+  document.getElementById('trig-pills').innerHTML=
+    '<div class="tpill sp"><div class="tpl">sen('+deg+'°)</div><div class="tpv">'+s.toFixed(4)+'</div></div>'+
+    '<div class="tpill cp"><div class="tpl">cos('+deg+'°)</div><div class="tpv">'+c.toFixed(4)+'</div></div>'+
+    '<div class="tpill tp"><div class="tpl">tan('+deg+'°)</div><div class="tpv">'+(Math.abs(t)>999?'∞':t.toFixed(4))+'</div></div>';
+  const quad=((deg%360)+360)%360;
+  const qname=quad<90?'I':quad<180?'II':quad<270?'III':'IV';
+  document.getElementById('trig-identity').innerHTML=
+    '<strong>Identidad:</strong> sen²θ + cos²θ = '+rnd(s*s,4)+' + '+rnd(c*c,4)+' = <strong>1</strong><br>'+
+    '<strong>tan θ = sen/cos</strong> = '+s.toFixed(3)+' / '+c.toFixed(3)+' = <strong>'+(Math.abs(t)>999?'∞':t.toFixed(4))+'</strong><br>'+
+    '<strong>Cuadrante '+qname+'</strong> · sen '+(s>=0?'≥ 0':' < 0')+' · cos '+(c>=0?'≥ 0':' < 0');
+  const csc=1/s,sec=1/c,cot=c/s;
+  document.getElementById('trig-extra').innerHTML=
+    '<div class="card" style="padding:.75rem;text-align:center"><div class="lbl">csc = 1/sen</div><div style="font-size:16px;font-weight:600;color:#7c3aed">'+(Math.abs(csc)>999?'∞':rnd(csc,4))+'</div></div>'+
+    '<div class="card" style="padding:.75rem;text-align:center"><div class="lbl">sec = 1/cos</div><div style="font-size:16px;font-weight:600;color:#0891b2">'+(Math.abs(sec)>999?'∞':rnd(sec,4))+'</div></div>'+
+    '<div class="card" style="padding:.75rem;text-align:center"><div class="lbl">cot = cos/sen</div><div style="font-size:16px;font-weight:600;color:#be185d">'+(Math.abs(cot)>999?'∞':rnd(cot,4))+'</div></div>';
+}
+
+function drawTrig(){
+  drawUnitCircle();
+  drawTrigGraph();
+  updateTrigPanels();
+}
+
+// ═══════════════════════════════════════════════
+// FUNCIONES TRIG — SUB-TABS
+// ═══════════════════════════════════════════════
+function showTrigTab(tab){
+  ['interactivo','definiciones','cuadrantes','notables','identidades','inversas'].forEach(t=>{
+    document.getElementById('tpane-'+t).style.display = t===tab?'':'none';
+    const btn=document.getElementById('ttab-'+t);
+    if(btn) btn.classList.toggle('active', t===tab);
+  });
+  if(tab==='interactivo') drawTrig();
+  if(tab==='notables') buildNotableTable();
+}
+
+// Tabla de ángulos notables
+function buildNotableTable(){
+  const tb=document.getElementById('notable-table-body');
+  if(!tb||tb.dataset.built)return;
+  tb.dataset.built='1';
+  const rows=[
+    [0,'0',0,1,0,'∞','1','∞'],
+    [30,'π/6','1/2','√3/2','√3/3','2','2√3/3','√3'],
+    [45,'π/4','√2/2','√2/2','1','√2','√2','1'],
+    [60,'π/3','√3/2','1/2','√3','2√3/3','2','√3/3'],
+    [90,'π/2','1','0','∞','1','∞','0'],
+    [120,'2π/3','√3/2','-1/2','-√3','2√3/3','-2','-√3/3'],
+    [135,'3π/4','√2/2','-√2/2','-1','√2','-√2','-1'],
+    [150,'5π/6','1/2','-√3/2','-√3/3','2','-2√3/3','-√3'],
+    [180,'π','0','-1','0','∞','-1','∞'],
+    [210,'7π/6','-1/2','-√3/2','√3/3','-2','-2√3/3','√3'],
+    [225,'5π/4','-√2/2','-√2/2','1','-√2','-√2','1'],
+    [240,'4π/3','-√3/2','-1/2','√3','-2√3/3','-2','√3/3'],
+    [270,'3π/2','-1','0','∞','-1','∞','0'],
+    [300,'5π/3','-√3/2','1/2','-√3','-2√3/3','2','-√3/3'],
+    [315,'7π/4','-√2/2','√2/2','-1','-√2','√2','-1'],
+    [330,'11π/6','-1/2','√3/2','-√3/3','-2','2√3/3','-√3'],
+    [360,'2π','0','1','0','∞','1','∞'],
+  ];
+  tb.innerHTML=rows.map((r,i)=>`<tr style="border-bottom:1px solid #f0f0ee;background:${i%2===0?'#fff':'#fafafa'}">
+    <td style="padding:8px;font-weight:600;color:#222">${r[0]}°</td>
+    <td style="padding:8px;color:#666">${r[1]}</td>
+    <td style="padding:8px;color:#1d4ed8;font-weight:600">${r[2]}</td>
+    <td style="padding:8px;color:#16a34a;font-weight:600">${r[3]}</td>
+    <td style="padding:8px;color:#d97706;font-weight:600">${r[4]}</td>
+    <td style="padding:8px;color:#7c3aed;font-weight:600">${r[5]}</td>
+    <td style="padding:8px;color:#0891b2;font-weight:600">${r[6]}</td>
+    <td style="padding:8px;color:#be185d;font-weight:600">${r[7]}</td>
+  </tr>`).join('');
+}
+
+// Calculadora de función inversa
+function calcInverse(){
+  const fn=document.getElementById('inv-fn').value;
+  const val=parseFloat(document.getElementById('inv-val').value);
+  const res=document.getElementById('inv-result');
+  if(isNaN(val)){res.innerHTML='<span style="color:#dc2626">Valor inválido.</span>';return;}
+  if((fn==='asin'||fn==='acos')&&(val<-1||val>1)){
+    res.innerHTML='<span style="color:#dc2626">El dominio de arcsin y arccos es [−1, 1].</span>';return;
+  }
+  const rad=Math[fn](val);
+  const deg=(rad*180/Math.PI).toFixed(4);
+  const names={asin:'arcsin',acos:'arccos',atan:'arctan'};
+  res.innerHTML=`<strong>${names[fn]}(${val})</strong><br>
+    Resultado: <strong style="color:#1d4ed8">${deg}°</strong> &nbsp;/&nbsp; <strong style="color:#16a34a">${rad.toFixed(6)} rad</strong><br>
+    Comprobación: ${fn==='asin'?'sin':'cos'==='acos'?'cos':fn==='acos'?'cos':'tan'}(${deg}°) ≈ ${
+      fn==='asin'?Math.sin(rad).toFixed(4):fn==='acos'?Math.cos(rad).toFixed(4):Math.tan(rad).toFixed(4)
+    }`;
+}
+
+// ═══════════════════════════════════════════════
+// NAVEGACIÓN PRINCIPAL
+// ═══════════════════════════════════════════════
+document.querySelectorAll('.nav-tab').forEach(t=>t.addEventListener('click',function(){
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  const pg=this.dataset.page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  if(pg==='clas'){updateKindInfo();drawKindScene(document.getElementById('c2'),currentKind,sliderAngle);}
+  if(pg==='quiz')startQuiz();
+  if(pg==='conv')updateConv();
+  if(pg==='trig')drawTrig();
+}));
+
+// ── INIT ──
+initAngles(currentType);
+drawScene1();
+updateKindInfo();
+drawKindScene(document.getElementById('c2'),currentKind,sliderAngle);
+updateConv();
+drawTrig();
+
+</script>
+</body>
+</html>
